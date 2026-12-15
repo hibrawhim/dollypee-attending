@@ -132,89 +132,137 @@
 
     drawPhoto(ring);
 
-    // attending + name
-    ctx.fillStyle = '#21142f'; ctx.font = '800 26px Montserrat';
-    spaced('I WILL BE ATTENDING', 540, 1000, 7);
-
-    const name = (state.name || 'YOUR NAME HERE').toUpperCase();
-    const ns = fitFont(name, 900, 54, 800, 'Montserrat', 1);
-    ctx.font = `900 ${ns}px Montserrat`;
-    const nw = Math.max(ctx.measureText(name).width, 260);
-    // swoosh
-    g = ctx.createLinearGradient(540 - nw / 2 - 60, 0, 540 + nw / 2 + 60, 0);
-    g.addColorStop(0, 'rgba(217,169,59,0)'); g.addColorStop(.2, ring[1]); g.addColorStop(.8, ring[2]); g.addColorStop(1, 'rgba(217,169,59,0)');
-    ctx.fillStyle = g; ctx.beginPath();
-    const L = 540 - nw / 2 - 60, R = 540 + nw / 2 + 60;
-    ctx.moveTo(L, 1080); ctx.quadraticCurveTo(540, 1058, R, 1064); ctx.quadraticCurveTo(540, 1070, L, 1080); ctx.fill();
-    ctx.globalAlpha = state.name ? 1 : .38;
-    g = ctx.createLinearGradient(540 - nw / 2, 0, 540 + nw / 2, 0);
-    g.addColorStop(0, '#62309a'); g.addColorStop(1, '#9b4fd0');
-    ctx.fillStyle = g; spaced(name, 540, 1058, 1);
-    ctx.globalAlpha = 1;
-
-    // ribbon
-    ctx.save();
-    ctx.shadowColor = 'rgba(98,48,154,.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
-    g = ctx.createLinearGradient(70, 0, 1010, 0);
-    g.addColorStop(0, '#4b1f78'); g.addColorStop(.5, '#8a3fc4'); g.addColorStop(1, '#4b1f78');
-    ctx.fillStyle = g; rr(70, 1090, 940, 62, 16); ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(70, 1090, 940, 28, [16, 16, 0, 0]); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '900 32px Montserrat';
-    spaced('2026 CELEBRATION', 540, 1133, 4);
-    sparkle(330, 1121, 9, ring[0]); sparkle(750, 1121, 9, ring[0]);
-
-    // details card
-    ctx.save();
-    ctx.shadowColor = 'rgba(74,32,122,.14)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6;
-    ctx.fillStyle = 'rgba(255,255,255,.92)'; rr(70, 1168, 940, 104, 18); ctx.fill();
-    ctx.restore();
-    ctx.strokeStyle = ring[1]; ctx.lineWidth = 2; rr(70, 1168, 940, 104, 18); ctx.stroke();
-
-    detail(100, 1208, '#7d45bb', 'cal', 'EVENT DATE', '23RD DECEMBER 2026');
-    detail(530, 1208, '#1b8a3c', 'pin', 'VENUE', 'EVENT CENTER, IMAM BELLO MOSQUE');
-    ctx.strokeStyle = 'rgba(125,69,187,.18)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(100, 1236); ctx.lineTo(980, 1236); ctx.stroke();
-    ctx.fillStyle = '#21142f'; ctx.font = '800 17px Montserrat';
-    spaced('UNIOSUN SCHOOL ROAD, OSOGBO.', 540, 1260, 1.5);
-
-    // footer bar
-    ctx.fillStyle = '#21142f'; rr(70, 1284, 940, 38, 12); ctx.fill();
-    ctx.fillStyle = '#22a447'; rr(70, 1316, 940, 6, [0, 0, 12, 12]); ctx.fill();
-    ctx.font = '800 15px Montserrat';
-    ctx.textAlign = 'left';
-    const a = 'DOLLYPEE TEAM   •   ', b = 'CONNECTING PEOPLE, CREATING SUCCESS';
-    const sp = 2.5;
-    const wa = ctx.measureText(a).width + sp * a.length, wb = ctx.measureText(b).width + sp * (b.length - 1);
-    const sx = 540 - (wa + wb) / 2;
-    ctx.fillStyle = '#fff'; spaced(a, sx, 1308, sp, 'left');
-    ctx.fillStyle = '#9be3a8'; spaced(b, sx + wa, 1308, sp, 'left');
-    ctx.textAlign = 'center';
-
+    drawBottom();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     scheduleExport();
   }
 
-  function detail(x, y, color, icon, label, value) {
-    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x + 18, y - 4, 18, 0, 7); ctx.fill();
-    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.translate(x + 18, y - 4);
-    if (icon === 'cal') {
-      rr(-8, -7, 16, 15, 3); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-8, -2); ctx.lineTo(8, -2); ctx.moveTo(-4, -10); ctx.lineTo(-4, -5); ctx.moveTo(4, -10); ctx.lineTo(4, -5); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.moveTo(0, 10); ctx.bezierCurveTo(-11, -1, -8, -11, 0, -11); ctx.bezierCurveTo(8, -11, 11, -1, 0, 10); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, -3, 3, 0, 7); ctx.stroke();
-    }
+  /* ---------- premium bottom section (Dollypee palette) ---------- */
+  const EMERALD = { deep: '#04170b', dark: '#082a14', mid: '#0d4a22', brand: '#1b8a3c', bright: '#3fd16a', mint: '#a8f0bb' };
+  function goldGrad(x0, x1, y0 = 0, y1 = 0) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, '#9c7424'); g.addColorStop(.22, '#f8e6a6'); g.addColorStop(.45, '#c99a35');
+    g.addColorStop(.62, '#fff3c8'); g.addColorStop(.82, '#b8872b'); g.addColorStop(1, '#f2d78a');
+    return g;
+  }
+  function diamond(x, y, s, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.fill(); }
+  function ticketPath(x, y, w, h, r, ny, nr) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, ny - nr); ctx.arc(x + w, ny, nr, -Math.PI / 2, Math.PI / 2, true);
+    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, ny + nr); ctx.arc(x, ny, nr, Math.PI / 2, -Math.PI / 2, true);
+    ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+  }
+
+  function drawBottom() {
+    // "I WILL BE ATTENDING" with gold rules
+    ctx.textAlign = 'center';
+    ctx.fillStyle = EMERALD.dark; ctx.font = '800 24px Montserrat';
+    const aw = spaced('I WILL BE ATTENDING', 540, 996, 8);
+    const gl = goldGrad(0, 1080);
+    ctx.fillStyle = gl;
+    ctx.fillRect(540 - aw / 2 - 150, 987, 120, 2); ctx.fillRect(540 + aw / 2 + 30, 987, 120, 2);
+    diamond(540 - aw / 2 - 22, 988, 6, gl); diamond(540 + aw / 2 + 22, 988, 6, gl);
+
+    // name in deep emerald with gold underline flourish
+    const name = (state.name || 'YOUR NAME HERE').toUpperCase();
+    const ns = fitFont(name, 900, 56, 820, 'Montserrat', 1);
+    ctx.font = `900 ${ns}px Montserrat`;
+    const nw = Math.max(ctx.measureText(name).width + name.length, 280);
+    ctx.save();
+    ctx.globalAlpha = state.name ? 1 : .35;
+    ctx.shadowColor = 'rgba(4,23,11,.18)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    let g = ctx.createLinearGradient(0, 1012, 0, 1062);
+    g.addColorStop(0, EMERALD.brand); g.addColorStop(.55, EMERALD.mid); g.addColorStop(1, EMERALD.deep);
+    ctx.fillStyle = g; spaced(name, 540, 1060, 1);
     ctx.restore();
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#8a6aa8'; ctx.font = '700 12px Montserrat'; spaced(label, x + 48, y - 10, 2, 'left');
-    ctx.fillStyle = '#21142f';
-    const s = fitFont(value, 800, 18, 400, 'Montserrat', 1);
-    ctx.font = `800 ${s}px Montserrat`; spaced(value, x + 48, y + 12, 1, 'left');
+    // flourish
+    const L = 540 - nw / 2 - 30, R = 540 + nw / 2 + 30;
+    ctx.fillStyle = goldGrad(L, R);
+    ctx.beginPath(); ctx.moveTo(L, 1074); ctx.quadraticCurveTo(540, 1062, R, 1074); ctx.quadraticCurveTo(540, 1068, L, 1074); ctx.fill();
+    diamond(540, 1068, 5, goldGrad(530, 550));
+
+    // luxury ticket panel
+    const X = 66, Y = 1088, PW = 948, PH = 226, NY = 1232, NR = 13;
+    ctx.save();
+    ctx.shadowColor = 'rgba(4,23,11,.45)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14;
+    g = ctx.createLinearGradient(X, Y, X + PW, Y + PH);
+    g.addColorStop(0, EMERALD.deep); g.addColorStop(.45, EMERALD.dark); g.addColorStop(.7, '#0b3a1b'); g.addColorStop(1, EMERALD.deep);
+    ctx.fillStyle = g; ticketPath(X, Y, PW, PH, 22, NY, NR); ctx.fill();
+    ctx.restore();
+
+    ctx.save(); ticketPath(X, Y, PW, PH, 22, NY, NR); ctx.clip();
+    // satin sheen + fine diagonal pinstripes
+    let sh = ctx.createRadialGradient(540, Y - 40, 10, 540, Y - 40, 520);
+    sh.addColorStop(0, 'rgba(63,209,106,.32)'); sh.addColorStop(1, 'rgba(63,209,106,0)');
+    ctx.fillStyle = sh; ctx.fillRect(X, Y, PW, PH);
+    ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
+    for (let i = -PH; i < PW; i += 14) { ctx.beginPath(); ctx.moveTo(X + i, Y + PH); ctx.lineTo(X + i + PH, Y); ctx.stroke(); }
+    // logo-style swooshes
+    ctx.strokeStyle = 'rgba(63,209,106,.22)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(540, Y + 4, 520, 70, 0, 0.08 * Math.PI, 0.92 * Math.PI); ctx.stroke();
+    ctx.restore();
+
+    // gold hairline frame
+    ctx.strokeStyle = goldGrad(X, X + PW, Y, Y + PH); ctx.lineWidth = 2;
+    ticketPath(X + 8, Y + 8, PW - 16, PH - 16, 16, NY, NR + 8); ctx.stroke();
+
+    // 2026 CELEBRATION
+    ctx.fillStyle = goldGrad(330, 750, Y + 20, Y + 50); ctx.font = '900 32px Montserrat';
+    const cw = spaced('2026 CELEBRATION', 540, Y + 52, 7);
+    ctx.fillStyle = goldGrad(0, 1080);
+    ctx.fillRect(540 - cw / 2 - 120, Y + 40, 90, 1.5); ctx.fillRect(540 + cw / 2 + 30, Y + 40, 90, 1.5);
+    sparkle(540 - cw / 2 - 18, Y + 40, 8, '#f3d27a'); sparkle(540 + cw / 2 + 18, Y + 40, 8, '#f3d27a');
+
+    // detail columns
+    ctx.fillStyle = 'rgba(243,210,122,.35)'; ctx.fillRect(540, Y + 78, 1.5, 58);
+    lux(112, Y + 108, 'cal', 'EVENT DATE', '23RD DECEMBER 2026', 'WEDNESDAY');
+    lux(556, Y + 108, 'pin', 'VENUE', 'EVENT CENTER, IMAM BELLO MOSQUE', 'UNIOSUN SCHOOL ROAD, OSOGBO.');
+
+    // perforation
+    ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = 'rgba(243,210,122,.45)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(X + NR + 14, NY); ctx.lineTo(X + PW - NR - 14, NY); ctx.stroke(); ctx.restore();
+
+    // brand strip
+    ctx.font = '800 15px Montserrat';
+    const a = 'DOLLYPEE TEAM', mid = '   ◆   ', b = 'CONNECTING PEOPLE, CREATING SUCCESS', sp = 3;
+    const wd = t => ctx.measureText(t).width + sp * ([...t].length - 1);
+    const total = wd(a) + wd(mid) + wd(b) + 2 * sp;
+    let sx = 540 - total / 2;
+    ctx.fillStyle = '#ffffff'; spaced(a, sx, NY + 38, sp, 'left'); sx += wd(a) + sp;
+    ctx.fillStyle = '#f3d27a'; spaced(mid, sx, NY + 38, sp, 'left'); sx += wd(mid) + sp;
+    ctx.fillStyle = EMERALD.bright; spaced(b, sx, NY + 38, sp, 'left');
+    ctx.fillStyle = 'rgba(243,210,122,.85)'; ctx.font = '700 13px Montserrat';
+    spaced('#DOLLYPEETEAM2026', 540, NY + 64, 5);
     ctx.textAlign = 'center';
   }
 
+  function lux(x, y, icon, label, v1, v2) {
+    // gold-ringed emerald medallion
+    const cx = x + 26, cy = y;
+    ctx.fillStyle = goldGrad(cx - 26, cx + 26, cy - 26, cy + 26); ctx.beginPath(); ctx.arc(cx, cy, 26, 0, 7); ctx.fill();
+    let g = ctx.createRadialGradient(cx - 6, cy - 8, 2, cx, cy, 24);
+    g.addColorStop(0, EMERALD.bright); g.addColorStop(1, EMERALD.mid);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 22.5, 0, 7); ctx.fill();
+    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.translate(cx, cy);
+    if (icon === 'cal') {
+      rr(-9, -7, 18, 16, 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(9, -2); ctx.moveTo(-4.5, -11); ctx.lineTo(-4.5, -5); ctx.moveTo(4.5, -11); ctx.lineTo(4.5, -5); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(0, 11); ctx.bezierCurveTo(-12, -1, -9, -12, 0, -12); ctx.bezierCurveTo(9, -12, 12, -1, 0, 11); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -3, 3.2, 0, 7); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f3d27a'; ctx.font = '700 12px Montserrat'; spaced(label, x + 66, y - 18, 3, 'left');
+    ctx.fillStyle = '#ffffff';
+    let s = fitFont(v1, 800, 18, 340, 'Montserrat', 1); ctx.font = `800 ${s}px Montserrat`; spaced(v1, x + 66, y + 4, 1, 'left');
+    ctx.fillStyle = EMERALD.mint;
+    s = fitFont(v2, 600, 14, 360, 'Montserrat', 1.5); ctx.font = `600 ${s}px Montserrat`; spaced(v2, x + 66, y + 25, 1.5, 'left');
+    ctx.textAlign = 'center';
+  }
   function drawPhoto(ring) {
     const { x, y, r } = PHOTO;
     // outer glow + orbit
