@@ -61,6 +61,12 @@
     g.addColorStop(.58, '#fff5cf'); g.addColorStop(.8, '#b3842a'); g.addColorStop(1, '#efd287');
     return g;
   }
+  function deepFoil(x0, x1, y0 = 0, y1 = 0) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, '#7a5714'); g.addColorStop(.25, '#c6962f'); g.addColorStop(.45, '#8f6519');
+    g.addColorStop(.65, '#d9a93b'); g.addColorStop(.85, '#80591a'); g.addColorStop(1, '#b8872b');
+    return g;
+  }
   function ringFoil(x0, y0, x1, y1) {
     const r = RINGS[state.ring], g = ctx.createLinearGradient(x0, y0, x1, y1);
     g.addColorStop(0, r[0]); g.addColorStop(.25, r[1]); g.addColorStop(.5, r[2]); g.addColorStop(.75, r[1]); g.addColorStop(1, r[0]);
@@ -69,12 +75,12 @@
   function diamond(x, y, s, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * .8, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * .8, y); ctx.fill(); }
   function rule(cx, y, half, gap) {
     const gL = ctx.createLinearGradient(cx - gap - half, 0, cx - gap, 0);
-    gL.addColorStop(0, 'rgba(232,191,92,0)'); gL.addColorStop(1, '#e8bf5c');
+    gL.addColorStop(0, 'rgba(198,150,47,0)'); gL.addColorStop(1, '#c6962f');
     const gR = ctx.createLinearGradient(cx + gap, 0, cx + gap + half, 0);
-    gR.addColorStop(0, '#e8bf5c'); gR.addColorStop(1, 'rgba(232,191,92,0)');
+    gR.addColorStop(0, '#c6962f'); gR.addColorStop(1, 'rgba(198,150,47,0)');
     ctx.fillStyle = gL; ctx.fillRect(cx - gap - half, y - 1, half, 2);
     ctx.fillStyle = gR; ctx.fillRect(cx + gap, y - 1, half, 2);
-    diamond(cx - gap - 6, y, 6, '#f3d27a'); diamond(cx + gap + 6, y, 6, '#f3d27a');
+    diamond(cx - gap - 6, y, 6, '#c6962f'); diamond(cx + gap + 6, y, 6, '#c6962f');
   }
   function rand(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
@@ -85,15 +91,16 @@
 
     // --- velvet emerald background
     let g = ctx.createRadialGradient(540, 640, 40, 540, 640, 900);
-    g.addColorStop(0, '#11592b'); g.addColorStop(.45, C.dark); g.addColorStop(1, C.black);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#fbf9f2'); g.addColorStop(1, '#ebe5d0');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const glow = (x, y, r, c) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); };
-    glow(540, 735, 420, 'rgba(47,194,90,.28)');
-    glow(80, 80, 380, 'rgba(232,191,92,.10)');
-    glow(1000, 1300, 420, 'rgba(47,194,90,.14)');
+    glow(540, 748, 400, 'rgba(47,194,90,.16)');
+    glow(60, 60, 420, 'rgba(232,191,92,.22)');
+    glow(1040, 1320, 460, 'rgba(47,194,90,.16)');
+    glow(1040, 120, 320, 'rgba(47,194,90,.10)');
 
     // fine pinstripe texture
-    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.025)'; ctx.lineWidth = 1;
+    ctx.save(); ctx.strokeStyle = 'rgba(27,138,60,.045)'; ctx.lineWidth = 1;
     for (let i = -H; i < W; i += 16) { ctx.beginPath(); ctx.moveTo(i, H); ctx.lineTo(i + H, 0); ctx.stroke(); }
     ctx.restore();
 
@@ -102,55 +109,56 @@
     ctx.strokeStyle = 'rgba(47,194,90,.55)'; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.ellipse(540, 772, 470, 150, -0.08, Math.PI * 0.08, Math.PI * 0.42); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(540, 772, 470, 150, -0.08, Math.PI * 0.58, Math.PI * 0.92); ctx.stroke();
-    ctx.strokeStyle = 'rgba(232,191,92,.45)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(200,153,53,.75)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(540, 762, 500, 175, -0.08, Math.PI * 1.06, Math.PI * 1.36); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(540, 762, 500, 175, -0.08, Math.PI * 1.64, Math.PI * 1.94); ctx.stroke();
     ctx.restore();
 
     // light beam
     ctx.save(); g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, 'rgba(255,240,200,0)'); g.addColorStop(.5, 'rgba(255,240,200,.07)'); g.addColorStop(1, 'rgba(255,240,200,0)');
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.65)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(760, 0); ctx.lineTo(900, 0); ctx.lineTo(140, H); ctx.lineTo(0, H); ctx.fill(); ctx.restore();
 
     // gold dust
     const r = rand(2026);
     for (let i = 0; i < 90; i++) {
       const x = r() * W, y = r() * H, s = r() * 1.8 + .4;
-      ctx.fillStyle = `rgba(243,210,122,${(r() * .5 + .15).toFixed(2)})`;
+      ctx.fillStyle = `rgba(200,153,53,${(r() * .5 + .2).toFixed(2)})`;
       ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill();
     }
 
     // --- foil frame with corner ornaments
-    ctx.strokeStyle = foil(0, W, 0, H); ctx.lineWidth = 3; rr(22, 22, W - 44, H - 44, 8); ctx.stroke();
-    ctx.strokeStyle = 'rgba(243,210,122,.45)'; ctx.lineWidth = 1; rr(32, 32, W - 64, H - 64, 4); ctx.stroke();
-    [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]].forEach(([x, y]) => { diamond(x, y, 11, foil(x - 10, x + 10)); diamond(x, y, 4, C.deep); });
+    ctx.strokeStyle = deepFoil(0, W, 0, H); ctx.lineWidth = 3; rr(22, 22, W - 44, H - 44, 8); ctx.stroke();
+    ctx.strokeStyle = 'rgba(27,138,60,.35)'; ctx.lineWidth = 1; rr(32, 32, W - 64, H - 64, 4); ctx.stroke();
+    [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]].forEach(([x, y]) => { diamond(x, y, 11, deepFoil(x - 10, x + 10)); diamond(x, y, 4, C.bright); });
 
     // --- logo plaque
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.16)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
     ctx.fillStyle = '#fff'; rr(385, 50, 310, 172, 20); ctx.fill(); ctx.restore();
     ctx.strokeStyle = foil(385, 695, 50, 222); ctx.lineWidth = 3; rr(385, 50, 310, 172, 20); ctx.stroke();
     if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 30, 40, 1020, 610, 401, 60, 278, 152);
 
     // --- headline
-    ctx.fillStyle = C.neon; ctx.font = '800 19px Montserrat';
+    ctx.fillStyle = C.brand; ctx.font = '800 19px Montserrat';
     const pw = spaced('PRESENTS', 540, 262, 9);
     rule(540, 255, 70, pw / 2 + 18);
 
-    ctx.fillStyle = C.ivory;
+    ctx.fillStyle = '#061a0e';
     let s = fitFont('END OF THE YEAR', 900, 60, 860); ctx.font = `900 ${s}px Montserrat`;
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+    ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.12)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
     ctx.fillText('END OF THE YEAR', 540, 326);
     s = fitFont('TRAINING & AWARD', 900, 76, 900); ctx.font = `900 ${s}px Montserrat`;
     const tw = ctx.measureText('TRAINING & AWARD').width;
-    ctx.fillStyle = foil(540 - tw / 2, 540 + tw / 2, 340, 404); ctx.fillText('TRAINING & AWARD', 540, 402);
+    g = ctx.createLinearGradient(0, 345, 0, 404); g.addColorStop(0, '#22a447'); g.addColorStop(.6, '#0f6a2e'); g.addColorStop(1, '#0a4d20');
+    ctx.fillStyle = g; ctx.fillText('TRAINING & AWARD', 540, 402);
     ctx.restore();
 
     rule(540, 432, 250, 14);
-    sparkle(540, 432, 11, '#fff5cf');
+    sparkle(540, 432, 11, '#c6962f');
 
-    ctx.fillStyle = C.mint; ctx.font = '800 23px Montserrat';
+    ctx.fillStyle = C.brand; ctx.font = '800 23px Montserrat';
     spaced('GROWTH  ◆  IMPACT  ◆  CONNECTION', 540, 476, 4);
-    ctx.fillStyle = 'rgba(251,247,234,.7)'; ctx.font = '600 15px Montserrat';
+    ctx.fillStyle = 'rgba(6,26,14,.62)'; ctx.font = '600 15px Montserrat';
     spaced('A DAY TO CELEBRATE PROGRESS, PURPOSE & TOGETHERNESS', 540, 506, 2.5);
 
     drawPhoto();
@@ -162,11 +170,11 @@
 
   function drawPhoto() {
     const { x, y, r } = PHOTO;
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
-    ctx.fillStyle = C.deep; ctx.beginPath(); ctx.arc(x, y, r + 24, 0, 7); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.28)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r + 24, 0, 7); ctx.fill(); ctx.restore();
 
     // dotted gold orbit
-    ctx.save(); ctx.setLineDash([1.5, 11]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(243,210,122,.8)'; ctx.lineWidth = 4;
+    ctx.save(); ctx.setLineDash([1.5, 11]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(184,135,43,.9)'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(x, y, r + 38, 0, 7); ctx.stroke(); ctx.restore();
 
     ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
@@ -175,12 +183,12 @@
       ctx.translate(x + state.dx, y + state.dy); ctx.rotate(state.rot * Math.PI / 180);
       ctx.scale(state.zoom * (state.flip ? -1 : 1), state.zoom); ctx.drawImage(im, -w / 2, -h / 2, w, h);
     } else {
-      const g = ctx.createLinearGradient(x, y - r, x, y + r); g.addColorStop(0, '#16602f'); g.addColorStop(1, '#062512');
+      const g = ctx.createLinearGradient(x, y - r, x, y + r); g.addColorStop(0, '#eaf6ec'); g.addColorStop(1, '#bfe3c8');
       ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-      ctx.fillStyle = 'rgba(185,242,200,.22)';
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
       ctx.beginPath(); ctx.arc(x, y - 45, 62, 0, 7); ctx.fill();
       ctx.beginPath(); ctx.ellipse(x, y + 150, 130, 115, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = '#f3d27a'; ctx.font = '800 19px Montserrat'; spaced('YOUR PHOTO', x, y + 118, 5);
+      ctx.fillStyle = C.mid; ctx.font = '800 19px Montserrat'; spaced('YOUR PHOTO', x, y + 118, 5);
     }
     ctx.restore();
 
@@ -192,16 +200,16 @@
 
     // jewels + sparkles
     [[-0.78, 16], [0.62, 10], [2.42, 14], [3.75, 10]].forEach(([a, sz], i) =>
-      sparkle(x + Math.cos(a) * (r + 58), y + Math.sin(a) * (r + 58), sz, i % 2 ? C.neon : '#f9e7a8'));
+      sparkle(x + Math.cos(a) * (r + 58), y + Math.sin(a) * (r + 58), sz, i % 2 ? C.bright : '#c6962f'));
     [[-Math.PI / 2, 13], [Math.PI / 2, 13]].forEach(([a, sz]) => {
       const bx = x + Math.cos(a) * (r + 10), by = y + Math.sin(a) * (r + 10);
-      diamond(bx, by, sz + 3, C.deep); diamond(bx, by, sz, foil(bx - sz, bx + sz, by - sz, by + sz)); diamond(bx, by, sz * .45, C.bright);
+      diamond(bx, by, sz + 3, '#fff'); diamond(bx, by, sz, deepFoil(bx - sz, bx + sz, by - sz, by + sz)); diamond(bx, by, sz * .45, C.bright);
     });
   }
 
   function drawBottom() {
     ctx.textAlign = 'center';
-    ctx.fillStyle = C.ivory; ctx.font = '800 23px Montserrat';
+    ctx.fillStyle = '#061a0e'; ctx.font = '800 23px Montserrat';
     const aw = spaced('I WILL BE ATTENDING', 540, 1000, 8);
     rule(540, 992, 110, aw / 2 + 20);
 
@@ -211,8 +219,8 @@
     ctx.font = `900 ${ns}px Montserrat`;
     const nw = ctx.measureText(name).width + name.length * 1.5;
     ctx.save(); ctx.globalAlpha = state.name ? 1 : .45;
-    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5;
-    ctx.fillStyle = foil(540 - nw / 2, 540 + nw / 2, 1010, 1064); spaced(name, 540, 1064, 1.5);
+    ctx.shadowColor = 'rgba(122,87,20,.25)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = deepFoil(540 - nw / 2, 540 + nw / 2, 1010, 1064); spaced(name, 540, 1064, 1.5);
     ctx.restore();
 
     // award ribbon with folded tails
@@ -226,7 +234,7 @@
       ctx.moveTo(be, RY + RH); ctx.lineTo(xi, RY + RH); ctx.lineTo(xi, RY + RH + 12); ctx.fill();
     };
     tail(-1); tail(1);
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
+    ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.3)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
     let g = ctx.createLinearGradient(128, 0, 952, 0);
     g.addColorStop(0, '#0c5a27'); g.addColorStop(.5, '#22a447'); g.addColorStop(1, '#0c5a27');
     ctx.fillStyle = g; ctx.fillRect(128, RY, 824, RH); ctx.restore();
@@ -240,12 +248,12 @@
     // detail cards
     const card = (x, w, icon, label, v1, v2) => {
       const y = 1166, h = 92;
-      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.06)'; rr(x, y, w, h, 16); ctx.fill();
-      g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.12)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; ctx.fillStyle = '#fff'; rr(x, y, w, h, 16); ctx.fill(); ctx.shadowColor = 'transparent';
+      g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, 'rgba(47,194,90,.07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g; rr(x, y, w, h / 2, [16, 16, 0, 0]); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = foil(x, x + w, y, y + h); ctx.lineWidth = 1.5; rr(x, y, w, h, 16); ctx.stroke();
+      ctx.strokeStyle = deepFoil(x, x + w, y, y + h); ctx.lineWidth = 1.5; rr(x, y, w, h, 16); ctx.stroke();
       const cx = x + 44, cy = y + h / 2;
-      ctx.fillStyle = foil(cx - 27, cx + 27, cy - 27, cy + 27); ctx.beginPath(); ctx.arc(cx, cy, 27, 0, 7); ctx.fill();
+      ctx.fillStyle = deepFoil(cx - 27, cx + 27, cy - 27, cy + 27); ctx.beginPath(); ctx.arc(cx, cy, 27, 0, 7); ctx.fill();
       const rg = ctx.createRadialGradient(cx - 7, cy - 8, 2, cx, cy, 24); rg.addColorStop(0, C.neon); rg.addColorStop(1, C.mid);
       ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, 23, 0, 7); ctx.fill();
       ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.translate(cx, cy);
@@ -254,9 +262,9 @@
       ctx.restore();
       const tx = x + 86, mw = w - 104;
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#f3d27a'; ctx.font = '700 12px Montserrat'; spaced(label, tx, y + 30, 3, 'left');
-      ctx.fillStyle = '#fff'; let fs = fitFont(v1, 800, 18, mw, 'Montserrat', .8); ctx.font = `800 ${fs}px Montserrat`; spaced(v1, tx, y + 55, .8, 'left');
-      ctx.fillStyle = C.mint; fs = fitFont(v2, 600, 14, mw, 'Montserrat', 1.2); ctx.font = `600 ${fs}px Montserrat`; spaced(v2, tx, y + 77, 1.2, 'left');
+      ctx.fillStyle = '#9a7220'; ctx.font = '700 12px Montserrat'; spaced(label, tx, y + 30, 3, 'left');
+      ctx.fillStyle = '#061a0e'; let fs = fitFont(v1, 800, 18, mw, 'Montserrat', .8); ctx.font = `800 ${fs}px Montserrat`; spaced(v1, tx, y + 55, .8, 'left');
+      ctx.fillStyle = C.brand; fs = fitFont(v2, 600, 14, mw, 'Montserrat', 1.2); ctx.font = `600 ${fs}px Montserrat`; spaced(v2, tx, y + 77, 1.2, 'left');
       ctx.textAlign = 'center';
     };
     card(64, 372, 'cal', 'EVENT DATE', '23RD DECEMBER 2026', 'WEDNESDAY');
