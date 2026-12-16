@@ -268,10 +268,27 @@
     timer = setTimeout(async () => { const f = await makeFile(); if (t === token) ready = f; }, 350);
   }
 
+  /* ---------- attendee notification (name only; photo never sent) ---------- */
+  const NOTIFY_EMAIL = 'Naheemteslim4@gmail.com';
+  const sentNames = new Set();
+  function notifyAttendee() {
+    const name = state.name.trim(); if (!name) return;
+    const key = 'dp-notified:' + name.toLowerCase();
+    if (sentNames.has(key)) return; sentNames.add(key);
+    try { if (localStorage.getItem(key)) return; } catch (e) {}
+    const when = new Date().toLocaleString('en-GB', { timeZone: 'Africa/Lagos' });
+    fetch('https://formsubmit.co/ajax/' + NOTIFY_EMAIL, {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: 'New attendee: ' + name, _template: 'table', _captcha: 'false', Name: name, 'Flyer made (WAT)': when })
+    }).then(r => { if (r.ok) try { localStorage.setItem(key, '1'); } catch (e) {} }).catch(() => {});
+  }
+
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   async function download() {
     const file = ready || await makeFile(); if (!file) return;
+    notifyAttendee();
     if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file] }); toast('Tap “Save Image” to keep it in Photos'); return; }
       catch (e) { if (e.name === 'AbortError') return; }
@@ -284,6 +301,7 @@
   }
   async function share() {
     const file = ready || await makeFile(); if (!file) return;
+    notifyAttendee();
     const text = `I will be attending the Dollypee Team End of the Year Training & Award, 23rd December 2026, Osogbo! Make yours: ${location.href.split('#')[0]}`;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], text }); } catch (e) { if (e.name !== 'AbortError') download(); }
