@@ -225,6 +225,26 @@
       .tools{grid-template-columns:repeat(4,1fr)}
       .drop .pick{display:none}
     }
+    /* desktop: previous orientation — intro left, event/calendar card right, at the top */
+    @media (min-width:901px){
+      .hero-row{display:grid; grid-template-columns:1.25fr 1fr; gap:clamp(24px,4vw,56px); align-items:end; margin:clamp(28px,5vw,56px) 0 clamp(24px,4vw,40px)}
+      .hero-row .intro{text-align:left; margin:0; max-width:none}
+      .hero-row .intro .eyebrow::after{display:none}
+      .hero-row .intro h1{font-size:clamp(38px,4.6vw,62px)}
+      .hero-row .intro .lede{margin:0 0 18px}
+      .hero-row .intro .pillars{justify-content:flex-start}
+      .hero-row .event-wrap{margin:0}
+      .hero-row .event-wrap .event-card{display:block}
+      .hero-row .event-card h3{display:none}
+      .hero-row .event-wrap .event-card > .countdown{margin:10px 0 18px}
+      .hero-row .intro h1 .grad{white-space:nowrap}
+    }
+    /* mobile: preview first, event details after the studio */
+    @media (max-width:900px){
+      .shell{display:flex; flex-direction:column}
+      .hero-row{display:contents}
+      .shell > header{order:0} .intro{order:1} .studio{order:2} .event-wrap{order:3} .shell > footer{order:4}
+    }
     @media (prefers-reduced-motion:reduce){.petal{animation:none}}
   </style>
 </head>
@@ -237,12 +257,36 @@
       <span class="chip"><span class="hide-sm">End of the Year</span> Training &amp; Award <b>2026</b></span>
     </header>
 
+    <div class="hero-row">
     <section class="intro">
       <span class="eyebrow">Dollypee Team · 2026 Celebration</span>
       <h1>Dollypee Team <span class="grad">Attendance Frame</span></h1>
       <p class="lede">Upload a portrait, personalise the attendee name, and download your official <strong>“I will be attending”</strong> graphic for the End of the Year Training &amp; Award.</p>
       <ul class="pillars"><li>Growth</li><li>Impact</li><li>Connection</li></ul>
     </section>
+    <section class="event-wrap">
+      <aside class="event-card" aria-label="Event details">
+        <h3>Event details</h3>
+        <div class="count-label" id="countLabel">Countdown to the celebration</div>
+        <div class="countdown" id="countdown" aria-live="polite">
+          <div><strong id="cdD">00</strong><span>Days</span></div>
+          <div><strong id="cdH">00</strong><span>Hrs</span></div>
+          <div><strong id="cdM">00</strong><span>Mins</span></div>
+          <div><strong id="cdS">00</strong><span>Secs</span></div>
+        </div>
+        <div class="facts">
+          <div class="fact"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <div><small>Event date</small><span>Wednesday, 23rd December 2026</span></div></div>
+          <div class="fact"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+            <div><small>Venue</small><span>Event Center, Imam Bello Mosque, Uniosun School Road, Osogbo</span></div></div>
+        </div>
+        <button class="cal-btn" id="calBtn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
+          Add to my calendar
+        </button>
+      </aside>
+    </section>
+    </div>
 
     <main class="studio" id="studio">
       <div class="preview">
@@ -318,28 +362,6 @@
       </div>
     </main>
 
-    <section class="event-wrap">
-      <aside class="event-card" aria-label="Event details">
-        <h3>Event details</h3>
-        <div class="count-label" id="countLabel">Countdown to the celebration</div>
-        <div class="countdown" id="countdown" aria-live="polite">
-          <div><strong id="cdD">00</strong><span>Days</span></div>
-          <div><strong id="cdH">00</strong><span>Hrs</span></div>
-          <div><strong id="cdM">00</strong><span>Mins</span></div>
-          <div><strong id="cdS">00</strong><span>Secs</span></div>
-        </div>
-        <div class="facts">
-          <div class="fact"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-            <div><small>Event date</small><span>Wednesday, 23rd December 2026</span></div></div>
-          <div class="fact"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
-            <div><small>Venue</small><span>Event Center, Imam Bello Mosque, Uniosun School Road, Osogbo</span></div></div>
-        </div>
-        <button class="cal-btn" id="calBtn" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
-          Add to my calendar
-        </button>
-      </aside>
-    </section>
 
     <footer>
       <span><b>Dollypee Team</b> · Connecting People, Creating Success</span>
