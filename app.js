@@ -2,7 +2,7 @@
   'use strict';
   const W = 1080, H = 1350, SCALE = 2;
   const EVENT_START = new Date('2026-12-23T09:00:00+01:00');
-  const PHOTO = { x: 540, y: 748, r: 182 };
+  const PHOTO = { x: 540, y: 690, r: 158 };
 
   const $ = id => document.getElementById(id);
   const canvas = $('flyer');
@@ -89,88 +89,54 @@
     ctx.clearRect(0, 0, W, H);
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
 
-    // --- velvet emerald background
-    let g = ctx.createRadialGradient(540, 640, 40, 540, 640, 900);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(.55, '#fcfdfd'); g.addColorStop(1, '#eaf0f2');
+    // --- snow-white paper
+    let g = ctx.createRadialGradient(540, 600, 60, 540, 600, 900);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.6, '#fbfdfc'); g.addColorStop(1, '#eef4f1');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const glow = (x, y, r, c) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); };
-    glow(540, 748, 400, 'rgba(47,194,90,.12)');
-    glow(60, 60, 420, 'rgba(214,228,236,.55)');
-    glow(1040, 1320, 460, 'rgba(47,194,90,.16)');
-    glow(1040, 120, 320, 'rgba(47,194,90,.10)');
+    const glow = (x, y, r, c) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); };
+    glow(540, 680, 330, 'rgba(47,194,90,.10)');
+    glow(120, 1240, 360, 'rgba(47,194,90,.08)');
+    glow(980, 140, 320, 'rgba(214,228,236,.6)');
 
-    // fine pinstripe texture
-    ctx.save(); ctx.strokeStyle = 'rgba(120,150,165,.05)'; ctx.lineWidth = 1;
-    for (let i = -H; i < W; i += 16) { ctx.beginPath(); ctx.moveTo(i, H); ctx.lineTo(i + H, 0); ctx.stroke(); }
-    ctx.restore();
-
-    // logo-inspired swooshes around the portrait
-    ctx.save(); ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(47,194,90,.55)'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.ellipse(540, 772, 470, 150, -0.08, Math.PI * 0.08, Math.PI * 0.42); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(540, 772, 470, 150, -0.08, Math.PI * 0.58, Math.PI * 0.92); ctx.stroke();
-    ctx.strokeStyle = 'rgba(200,153,53,.75)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(540, 762, 500, 175, -0.08, Math.PI * 1.06, Math.PI * 1.36); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(540, 762, 500, 175, -0.08, Math.PI * 1.64, Math.PI * 1.94); ctx.stroke();
-    ctx.restore();
-
-    // light beam
-    ctx.save(); g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.65)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(760, 0); ctx.lineTo(900, 0); ctx.lineTo(140, H); ctx.lineTo(0, H); ctx.fill(); ctx.restore();
-
-    // gold dust
+    // snowfall (subtle, kept clear of the content column)
     const r = rand(2026);
-    // gentle snowfall
-    for (let i = 0; i < 140; i++) {
-      const x = r() * W, y = r() * H, s = r() * 2.6 + .6, a = r() * .35 + .25;
-      ctx.fillStyle = `rgba(160,184,196,${a.toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill();
-    }
     const flake = (x, y, s, a) => {
-      ctx.save(); ctx.translate(x, y); ctx.strokeStyle = `rgba(140,170,185,${a})`; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
-      for (let k = 0; k < 6; k++) {
-        ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s);
-        ctx.moveTo(0, -s * .55); ctx.lineTo(-s * .22, -s * .78); ctx.moveTo(0, -s * .55); ctx.lineTo(s * .22, -s * .78); ctx.stroke();
-      }
+      ctx.save(); ctx.translate(x, y); ctx.strokeStyle = `rgba(140,170,185,${a})`; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+      for (let k = 0; k < 6; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s); ctx.moveTo(0, -s * .55); ctx.lineTo(-s * .22, -s * .78); ctx.moveTo(0, -s * .55); ctx.lineTo(s * .22, -s * .78); ctx.stroke(); }
       ctx.restore();
     };
-    [[110, 300, 18, .55], [965, 330, 14, .5], [150, 560, 10, .4], [930, 1010, 16, .45], [120, 960, 12, .4], [990, 600, 11, .4], [80, 140, 9, .35], [700, 120, 8, .35]]
-      .forEach(f => flake(...f));
+    for (let i = 0; i < 110; i++) {
+      const x = r() * W, y = r() * H, s = r() * 2.2 + .6, a = r() * .3 + .2;
+      ctx.fillStyle = `rgba(160,184,196,${a.toFixed(2)})`; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill();
+    }
+    [[100, 420, 16, .5], [985, 430, 13, .45], [110, 760, 11, .4], [970, 800, 15, .45], [140, 1020, 10, .35], [955, 1015, 10, .35]].forEach(f => flake(...f));
 
-    // --- foil frame with corner ornaments
-    ctx.strokeStyle = deepFoil(0, W, 0, H); ctx.lineWidth = 3; rr(22, 22, W - 44, H - 44, 8); ctx.stroke();
-    ctx.strokeStyle = 'rgba(27,138,60,.35)'; ctx.lineWidth = 1; rr(32, 32, W - 64, H - 64, 4); ctx.stroke();
-    [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]].forEach(([x, y]) => { diamond(x, y, 11, deepFoil(x - 10, x + 10)); diamond(x, y, 4, C.bright); });
+    // --- bold green frame (reference feel) with gold inlay
+    g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#2fc25a'); g.addColorStop(.5, '#1b8a3c'); g.addColorStop(1, '#2fc25a');
+    ctx.strokeStyle = g; ctx.lineWidth = 16; ctx.strokeRect(20, 20, W - 40, H - 40);
+    ctx.strokeStyle = deepFoil(0, W, 0, H); ctx.lineWidth = 2.5; ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.strokeStyle = C.brand; ctx.lineWidth = 2; ctx.strokeRect(46, 46, W - 92, H - 92);
+    [[36, 36], [W - 36, 36], [36, H - 36], [W - 36, H - 36]].forEach(([x, y]) => { diamond(x, y, 10, deepFoil(x - 10, x + 10)); diamond(x, y, 3.5, '#fff'); });
 
-    // --- logo plaque
-    ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.16)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-    ctx.fillStyle = '#fff'; rr(385, 50, 310, 172, 20); ctx.fill(); ctx.restore();
-    ctx.strokeStyle = foil(385, 695, 50, 222); ctx.lineWidth = 3; rr(385, 50, 310, 172, 20); ctx.stroke();
-    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 30, 40, 1020, 610, 401, 60, 278, 152);
+    // --- large logo straight on white
+    if (logo.complete && logo.naturalWidth) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(logo, 30, 40, 1020, 610, 290, 66, 500, 299); ctx.restore(); }
 
-    // --- headline
-    ctx.fillStyle = C.brand; ctx.font = '800 19px Montserrat';
-    const pw = spaced('PRESENTS', 540, 262, 9);
-    rule(540, 255, 70, pw / 2 + 18);
+    // --- title in one line
+    const t1 = 'END OF THE YEAR ', t2 = 'TRAINING & AWARD';
+    let s = fitFont(t1 + t2, 900, 52, 900);
+    ctx.font = `900 ${s}px Montserrat`;
+    const w1 = ctx.measureText(t1).width, w2 = ctx.measureText(t2).width, tx = 540 - (w1 + w2) / 2;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0a120d'; ctx.fillText(t1, tx, 420);
+    g = ctx.createLinearGradient(0, 380, 0, 420); g.addColorStop(0, '#22a447'); g.addColorStop(1, '#0d5f29');
+    ctx.fillStyle = g; ctx.fillText(t2, tx + w1, 420);
+    ctx.textAlign = 'center';
 
-    ctx.fillStyle = '#061a0e';
-    let s = fitFont('END OF THE YEAR', 900, 60, 860); ctx.font = `900 ${s}px Montserrat`;
-    ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.12)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
-    ctx.fillText('END OF THE YEAR', 540, 326);
-    s = fitFont('TRAINING & AWARD', 900, 76, 900); ctx.font = `900 ${s}px Montserrat`;
-    const tw = ctx.measureText('TRAINING & AWARD').width;
-    g = ctx.createLinearGradient(0, 345, 0, 404); g.addColorStop(0, '#22a447'); g.addColorStop(.6, '#0f6a2e'); g.addColorStop(1, '#0a4d20');
-    ctx.fillStyle = g; ctx.fillText('TRAINING & AWARD', 540, 402);
-    ctx.restore();
-
-    rule(540, 432, 250, 14);
-    sparkle(540, 432, 11, '#c6962f');
-
-    ctx.fillStyle = C.brand; ctx.font = '800 23px Montserrat';
-    spaced('GROWTH  ◆  IMPACT  ◆  CONNECTION', 540, 476, 4);
-    ctx.fillStyle = 'rgba(6,26,14,.62)'; ctx.font = '600 15px Montserrat';
-    spaced('A DAY TO CELEBRATE PROGRESS, PURPOSE & TOGETHERNESS', 540, 506, 2.5);
+    ctx.fillStyle = C.brand; ctx.font = '800 22px Montserrat';
+    spaced('GROWTH  ◆  IMPACT  ◆  CONNECTION', 540, 460, 4);
+    ctx.fillStyle = 'rgba(10,18,13,.6)'; ctx.font = '600 14px Montserrat';
+    spaced('A DAY TO CELEBRATE PROGRESS, PURPOSE & TOGETHERNESS', 540, 488, 2.5);
 
     drawPhoto();
     drawBottom();
@@ -181,12 +147,8 @@
 
   function drawPhoto() {
     const { x, y, r } = PHOTO;
-    ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.28)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r + 24, 0, 7); ctx.fill(); ctx.restore();
-
-    // dotted gold orbit
-    ctx.save(); ctx.setLineDash([1.5, 11]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(184,135,43,.9)'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(x, y, r + 38, 0, 7); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.shadowColor = 'rgba(11,90,37,.28)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r + 26, 0, 7); ctx.fill(); ctx.restore();
 
     ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
     if (state.img) {
@@ -194,109 +156,106 @@
       ctx.translate(x + state.dx, y + state.dy); ctx.rotate(state.rot * Math.PI / 180);
       ctx.scale(state.zoom * (state.flip ? -1 : 1), state.zoom); ctx.drawImage(im, -w / 2, -h / 2, w, h);
     } else {
-      const g = ctx.createLinearGradient(x, y - r, x, y + r); g.addColorStop(0, '#eaf6ec'); g.addColorStop(1, '#bfe3c8');
+      const g = ctx.createLinearGradient(x, y - r, x, y + r); g.addColorStop(0, '#f2f8f4'); g.addColorStop(1, '#e2efe6');
       ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-      ctx.fillStyle = 'rgba(255,255,255,.9)';
-      ctx.beginPath(); ctx.arc(x, y - 45, 62, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(x, y + 150, 130, 115, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = C.mid; ctx.font = '800 19px Montserrat'; spaced('YOUR PHOTO', x, y + 118, 5);
+      ctx.fillStyle = '#1b8a3c';
+      ctx.beginPath(); ctx.arc(x, y - 38, 54, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y + 140, 125, 115, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '800 15px Montserrat'; spaced('+ ADD PHOTO', x, y + 108, 3);
     }
     ctx.restore();
 
-    // layered foil rings
-    ctx.strokeStyle = ringFoil(x - r, y - r, x + r, y + r); ctx.lineWidth = 15; ctx.beginPath(); ctx.arc(x, y, r + 10, 0, 7); ctx.stroke();
-    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, 7); ctx.stroke();
-    ctx.strokeStyle = C.bright; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 22, 0, 7); ctx.stroke();
-    ctx.strokeStyle = ringFoil(x + r, y - r, x - r, y + r); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 28, 0, 7); ctx.stroke();
-
-    // jewels + sparkles
-    [[-0.78, 16], [0.62, 10], [2.42, 14], [3.75, 10]].forEach(([a, sz], i) =>
-      sparkle(x + Math.cos(a) * (r + 58), y + Math.sin(a) * (r + 58), sz, i % 2 ? C.bright : '#c6962f'));
-    [[-Math.PI / 2, 13], [Math.PI / 2, 13]].forEach(([a, sz]) => {
-      const bx = x + Math.cos(a) * (r + 10), by = y + Math.sin(a) * (r + 10);
-      diamond(bx, by, sz + 3, '#fff'); diamond(bx, by, sz, deepFoil(bx - sz, bx + sz, by - sz, by + sz)); diamond(bx, by, sz * .45, C.bright);
-    });
+    // thick green ring + gold inlay (reference feel, premium finish)
+    let g = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+    g.addColorStop(0, '#2fc25a'); g.addColorStop(.5, '#0f6a2e'); g.addColorStop(1, '#2fc25a');
+    ctx.strokeStyle = g; ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(x, y, r + 8, 0, 7); ctx.stroke();
+    ctx.strokeStyle = ringFoil(x - r, y - r, x + r, y + r); ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, y, r + 19, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.stroke();
+    ctx.save(); ctx.setLineDash([1.5, 10]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(27,138,60,.55)'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(x, y, r + 36, 0, 7); ctx.stroke(); ctx.restore();
+    [[-0.8, 14, '#c6962f'], [0.55, 9, C.bright], [2.5, 13, '#c6962f'], [3.8, 9, C.bright]].forEach(([a, sz, c]) => sparkle(x + Math.cos(a) * (r + 54), y + Math.sin(a) * (r + 54), sz, c));
+    const bx = x, by = y + r + 19;
+    diamond(bx, by, 15, '#fff'); diamond(bx, by, 12, deepFoil(bx - 12, bx + 12)); diamond(bx, by, 5, C.bright);
   }
 
   function drawBottom() {
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#061a0e'; ctx.font = '800 23px Montserrat';
-    const aw = spaced('I WILL BE ATTENDING', 540, 1000, 8);
-    rule(540, 992, 110, aw / 2 + 20);
+    // I WILL BE ATTENDING + green underline
+    ctx.fillStyle = '#0a120d'; ctx.font = '900 42px Montserrat';
+    const aw = ctx.measureText('I WILL BE ATTENDING').width;
+    ctx.fillText('I WILL BE ATTENDING', 540, 948);
+    let g = ctx.createLinearGradient(540 - aw / 2, 0, 540 + aw / 2, 0);
+    g.addColorStop(0, 'rgba(27,138,60,0)'); g.addColorStop(.15, C.brand); g.addColorStop(.85, C.brand); g.addColorStop(1, 'rgba(27,138,60,0)');
+    ctx.fillStyle = g; rr(540 - aw / 2, 962, aw, 5, 3); ctx.fill();
+    diamond(540, 964, 8, deepFoil(532, 548));
 
-    // name in gold foil
+    // name — gold foil
     const name = (state.name || 'YOUR NAME HERE').toUpperCase();
-    const ns = fitFont(name, 900, 58, 840, 'Montserrat', 1.5);
+    const ns = fitFont(name, 900, 50, 820, 'Montserrat', 1.5);
     ctx.font = `900 ${ns}px Montserrat`;
     const nw = ctx.measureText(name).width + name.length * 1.5;
-    ctx.save(); ctx.globalAlpha = state.name ? 1 : .45;
-    ctx.shadowColor = 'rgba(122,87,20,.25)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
-    ctx.fillStyle = deepFoil(540 - nw / 2, 540 + nw / 2, 1010, 1064); spaced(name, 540, 1064, 1.5);
+    ctx.save(); ctx.globalAlpha = state.name ? 1 : .35;
+    ctx.shadowColor = 'rgba(122,87,20,.22)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = state.name ? deepFoil(540 - nw / 2, 540 + nw / 2, 990, 1030) : '#8a9a90';
+    spaced(name, 540, 1030, 1.5); ctx.restore();
+
+    // black details panel with green border
+    const X = 120, Y = 1078, PW = 840, PH = 168;
+    ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.35)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+    g = ctx.createLinearGradient(0, Y, 0, Y + PH); g.addColorStop(0, '#111a14'); g.addColorStop(1, '#030705');
+    ctx.fillStyle = g; rr(X, Y, PW, PH, 22); ctx.fill(); ctx.restore();
+    ctx.save(); rr(X, Y, PW, PH, 22); ctx.clip();
+    const sh = ctx.createRadialGradient(540, Y, 10, 540, Y, 460); sh.addColorStop(0, 'rgba(47,194,90,.22)'); sh.addColorStop(1, 'rgba(47,194,90,0)');
+    ctx.fillStyle = sh; ctx.fillRect(X, Y, PW, PH);
+    ctx.strokeStyle = 'rgba(255,255,255,.03)'; ctx.lineWidth = 1;
+    for (let i = -PH; i < PW; i += 12) { ctx.beginPath(); ctx.moveTo(X + i, Y + PH); ctx.lineTo(X + i + PH, Y); ctx.stroke(); }
     ctx.restore();
+    ctx.strokeStyle = C.bright; ctx.lineWidth = 4; rr(X, Y, PW, PH, 22); ctx.stroke();
+    ctx.strokeStyle = foil(X, X + PW, Y, Y + PH); ctx.lineWidth = 1.2; rr(X + 9, Y + 9, PW - 18, PH - 18, 15); ctx.stroke();
 
-    // award ribbon with folded tails
-    const RY = 1086, RH = 56;
-    const tail = (dir) => {
-      const x0 = dir < 0 ? 64 : 1016, xi = dir < 0 ? 150 : 930;
-      ctx.fillStyle = '#0e6a2e'; ctx.beginPath();
-      ctx.moveTo(xi, RY + 12); ctx.lineTo(x0, RY + 12); ctx.lineTo(x0 - dir * 26, RY + 12 + RH / 2); ctx.lineTo(x0, RY + 12 + RH); ctx.lineTo(xi, RY + 12 + RH); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(243,210,122,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = '#03250f'; ctx.beginPath(); // fold shadow
-      const be = dir < 0 ? 128 : 952;
-      ctx.moveTo(be, RY + RH); ctx.lineTo(xi, RY + RH); ctx.lineTo(xi, RY + RH + 12); ctx.fill();
-    };
-    tail(-1); tail(1);
-    ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.3)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
-    let g = ctx.createLinearGradient(128, 0, 952, 0);
-    g.addColorStop(0, '#0c5a27'); g.addColorStop(.5, '#22a447'); g.addColorStop(1, '#0c5a27');
-    ctx.fillStyle = g; ctx.fillRect(128, RY, 824, RH); ctx.restore();
-    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(128, RY, 824, RH / 2);
-    ctx.fillStyle = foil(128, 952); ctx.fillRect(128, RY, 824, 3); ctx.fillRect(128, RY + RH - 3, 824, 3);
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 30px Montserrat';
-    const cw = spaced('2026 CELEBRATION', 540, RY + 39, 6); ctx.restore();
-    sparkle(540 - cw / 2 - 24, RY + 28, 10, '#fff5cf'); sparkle(540 + cw / 2 + 24, RY + 28, 10, '#fff5cf');
+    // gold "2026 CELEBRATION" tab on the panel edge
+    ctx.font = '900 17px Montserrat';
+    const tabW = ctx.measureText('2026 CELEBRATION').width + 15 * 3 + 64;
+    ctx.save(); ctx.shadowColor = 'rgba(122,87,20,.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = foil(540 - tabW / 2, 540 + tabW / 2, Y - 18, Y + 18); rr(540 - tabW / 2, Y - 18, tabW, 36, 18); ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#2a1d05'; spaced('2026 CELEBRATION', 540, Y + 6, 3);
+    sparkle(540 - tabW / 2 + 20, Y, 7, '#fff'); sparkle(540 + tabW / 2 - 20, Y, 7, '#fff');
 
-    // detail cards
-    const card = (x, w, icon, label, v1, v2) => {
-      const y = 1166, h = 92;
-      ctx.save(); ctx.shadowColor = 'rgba(6,26,14,.12)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6; ctx.fillStyle = '#fff'; rr(x, y, w, h, 16); ctx.fill(); ctx.shadowColor = 'transparent';
-      g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, 'rgba(47,194,90,.07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g; rr(x, y, w, h / 2, [16, 16, 0, 0]); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = deepFoil(x, x + w, y, y + h); ctx.lineWidth = 1.5; rr(x, y, w, h, 16); ctx.stroke();
-      const cx = x + 44, cy = y + h / 2;
-      ctx.fillStyle = deepFoil(cx - 27, cx + 27, cy - 27, cy + 27); ctx.beginPath(); ctx.arc(cx, cy, 27, 0, 7); ctx.fill();
-      const rg = ctx.createRadialGradient(cx - 7, cy - 8, 2, cx, cy, 24); rg.addColorStop(0, C.neon); rg.addColorStop(1, C.mid);
-      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, 23, 0, 7); ctx.fill();
-      ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.translate(cx, cy);
-      if (icon === 'cal') { rr(-9, -7, 18, 16, 3); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(9, -2); ctx.moveTo(-4.5, -11); ctx.lineTo(-4.5, -5); ctx.moveTo(4.5, -11); ctx.lineTo(4.5, -5); ctx.stroke(); }
-      else { ctx.beginPath(); ctx.moveTo(0, 11); ctx.bezierCurveTo(-12, -1, -9, -12, 0, -12); ctx.bezierCurveTo(9, -12, 12, -1, 0, 11); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -3, 3.2, 0, 7); ctx.stroke(); }
+    // rows
+    const icon = (cx, cy, kind) => {
+      ctx.save(); ctx.strokeStyle = C.bright; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.translate(cx, cy);
+      if (kind === 'cal') {
+        rr(-13, -11, 26, 24, 4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(13, -4); ctx.moveTo(-6, -15); ctx.lineTo(-6, -8); ctx.moveTo(6, -15); ctx.lineTo(6, -8); ctx.stroke();
+        ctx.fillStyle = C.bright; [-6, 0, 6].forEach(dx => [3, 8].forEach(dy => { ctx.beginPath(); ctx.arc(dx, dy, 1.6, 0, 7); ctx.fill(); }));
+      } else {
+        ctx.fillStyle = C.bright; ctx.beginPath(); ctx.moveTo(0, 15); ctx.bezierCurveTo(-15, 0, -12, -15, 0, -15); ctx.bezierCurveTo(12, -15, 15, 0, 0, 15); ctx.fill();
+        ctx.fillStyle = '#060b08'; ctx.beginPath(); ctx.arc(0, -3, 4.5, 0, 7); ctx.fill();
+      }
       ctx.restore();
-      const tx = x + 86, mw = w - 104;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#9a7220'; ctx.font = '700 12px Montserrat'; spaced(label, tx, y + 30, 3, 'left');
-      ctx.fillStyle = '#061a0e'; let fs = fitFont(v1, 800, 18, mw, 'Montserrat', .8); ctx.font = `800 ${fs}px Montserrat`; spaced(v1, tx, y + 55, .8, 'left');
-      ctx.fillStyle = C.brand; fs = fitFont(v2, 600, 14, mw, 'Montserrat', 1.2); ctx.font = `600 ${fs}px Montserrat`; spaced(v2, tx, y + 77, 1.2, 'left');
-      ctx.textAlign = 'center';
     };
-    card(64, 372, 'cal', 'EVENT DATE', '23RD DECEMBER 2026', 'WEDNESDAY');
-    card(448, 568, 'pin', 'VENUE', 'EVENT CENTER, IMAM BELLO MOSQUE', 'UNIOSUN SCHOOL ROAD, OSOGBO.');
+    const lx = 300;
+    ctx.textAlign = 'left';
+    icon(lx - 36, Y + 52, 'cal');
+    ctx.fillStyle = '#c6962f'; ctx.font = '700 11px Montserrat'; spaced('EVENT DATE', lx, Y + 42, 3, 'left');
+    ctx.fillStyle = '#fff'; ctx.font = '800 21px Montserrat'; spaced('23RD DECEMBER 2026  ·  WEDNESDAY', lx, Y + 67, 1, 'left');
+    ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(X + 40, Y + 88, PW - 80, 1.5);
+    icon(lx - 36, Y + 122, 'pin');
+    ctx.fillStyle = '#c6962f'; ctx.font = '700 11px Montserrat'; spaced('VENUE', lx, Y + 108, 3, 'left');
+    ctx.fillStyle = '#fff'; let fs = fitFont('EVENT CENTER, IMAM BELLO MOSQUE', 800, 21, 560, 'Montserrat', 1); ctx.font = `800 ${fs}px Montserrat`;
+    spaced('EVENT CENTER, IMAM BELLO MOSQUE', lx, Y + 132, 1, 'left');
+    ctx.fillStyle = '#9be8b0'; ctx.font = '600 14px Montserrat'; spaced('UNIOSUN SCHOOL ROAD, OSOGBO.', lx, Y + 153, 2, 'left');
+    ctx.textAlign = 'center';
 
-    // brand bar
-    const BY = 1272;
-    ctx.fillStyle = '#000'; rr(64, BY, 952, 42, 12); ctx.fill();
-    g = ctx.createLinearGradient(64, 0, 1016, 0);
-    g.addColorStop(0, 'rgba(47,194,90,0)'); g.addColorStop(.5, C.neon); g.addColorStop(1, 'rgba(47,194,90,0)');
-    ctx.fillStyle = g; ctx.fillRect(110, BY + 40, 860, 2);
-    ctx.strokeStyle = 'rgba(243,210,122,.6)'; ctx.lineWidth = 1; rr(64, BY, 952, 42, 12); ctx.stroke();
-    ctx.font = '800 15px Montserrat';
-    const a = 'DOLLYPEE TEAM', b = 'CONNECTING PEOPLE, CREATING SUCCESS', sp = 3;
-    const wd = t => ctx.measureText(t).width + sp * ([...t].length - 1);
-    const gap = 46, total = wd(a) + gap + wd(b);
-    let sx = 540 - total / 2;
-    ctx.fillStyle = '#fff'; spaced(a, sx, BY + 27, sp, 'left');
-    diamond(sx + wd(a) + gap / 2, BY + 21, 6, '#f3d27a');
-    ctx.fillStyle = C.neon; spaced(b, sx + wd(a) + gap, BY + 27, sp, 'left');
+    // footer tagline between green rules
+    ctx.fillStyle = C.brand; ctx.font = '800 16px Montserrat';
+    const fw = spaced('CONNECTING PEOPLE, CREATING SUCCESS', 540, 1290, 3);
+    g = ctx.createLinearGradient(80, 0, 540 - fw / 2 - 24, 0); g.addColorStop(0, 'rgba(27,138,60,0)'); g.addColorStop(1, C.brand);
+    ctx.fillStyle = g; ctx.fillRect(80, 1283, 540 - fw / 2 - 24 - 80, 2);
+    g = ctx.createLinearGradient(540 + fw / 2 + 24, 0, 1000, 0); g.addColorStop(0, C.brand); g.addColorStop(1, 'rgba(27,138,60,0)');
+    ctx.fillStyle = g; ctx.fillRect(540 + fw / 2 + 24, 1283, 1000 - (540 + fw / 2 + 24), 2);
+    diamond(540 - fw / 2 - 14, 1284, 5, '#c6962f'); diamond(540 + fw / 2 + 14, 1284, 5, '#c6962f');
   }
+
 
   /* ---------- export ---------- */
   let ready = null, timer = null, token = 0;

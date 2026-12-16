@@ -101,21 +101,37 @@
     .cal-btn:hover{filter:brightness(1.06)}
 
     /* studio */
-    .studio{background:#ffffff; border:1.5px solid #d9b25a; outline:6px solid rgba(232,191,92,.12);
-      border-radius:32px; box-shadow:var(--shadow); padding:clamp(16px,3vw,32px);
-      display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); grid-template-areas:"preview head" "preview inputs" "preview adjust" "preview actions";
-      grid-template-rows:auto auto auto 1fr; column-gap:clamp(20px,3.5vw,44px); row-gap:20px}
-    .studio-head{grid-area:head}
+    .studio{background:transparent; border:0;
+      padding:0;
+      display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:start; column-gap:clamp(20px,3.5vw,44px); row-gap:20px}
+    .panel,.preview{background:#fff; border:1.5px solid #cfe7d5; border-radius:28px; box-shadow:0 24px 50px -30px rgba(11,90,37,.35), 0 0 0 6px rgba(255,255,255,.7); padding:clamp(16px,3vw,28px)}
+    .panel{display:grid; gap:20px}
+    .preview{background:linear-gradient(180deg,#f3f8f5,#e9f1ec)}
+    .intro{text-align:center; max-width:760px; margin:clamp(24px,5vw,48px) auto clamp(22px,4vw,36px)}
+    .intro .eyebrow{white-space:nowrap}
+    @media (max-width:520px){.intro .eyebrow{letter-spacing:.14em; font-size:11px}}
+    .intro .eyebrow::after{content:""; width:28px; height:2px; background:currentColor; border-radius:2px}
+    .intro h1{font-size:clamp(30px,5vw,56px); line-height:1.05}
+    .intro .lede{margin:0 auto 18px}
+    .intro .pillars{justify-content:center; margin:0}
+    .event-wrap{margin-top:28px}
+    .event-card h3{font-family:Montserrat; font-weight:900; font-size:20px; margin:0 0 12px; position:relative}
+    .event-wrap .event-card{display:grid; grid-template-columns:1.1fr 1fr; gap:6px 32px; align-items:center}
+    .event-wrap .event-card > h3,.event-wrap .event-card > .count-label{grid-column:1}
+    .event-wrap .event-card > .countdown{grid-column:1; margin-bottom:0}
+    .event-wrap .event-card > .facts{grid-column:2; grid-row:1 / span 3}
+    .event-wrap .event-card > .cal-btn{grid-column:2}
+    .studio-head{}
     .studio-head h2{font-family:Montserrat; font-weight:900; font-size:clamp(24px,3vw,32px); margin:6px 0 6px; color:var(--plum); letter-spacing:-.02em}
     .studio-head p{margin:0; color:var(--muted); line-height:1.55}
     .steps{display:flex; gap:6px; margin-top:14px}
     .steps span{flex:1; height:6px; border-radius:6px; background:var(--lilac-100); transition:.35s}
     .steps span.on{background:linear-gradient(90deg,var(--lilac-700),var(--lilac-400))}
 
-    .inputs{grid-area:inputs; display:grid; gap:14px}
-    .adjust{grid-area:adjust; display:grid; gap:14px}
-    .actions{grid-area:actions; display:grid; gap:10px; align-content:start}
-    .preview{grid-area:preview}
+    .inputs{display:grid; gap:14px}
+    .adjust{display:grid; gap:14px}
+    .actions{display:grid; gap:10px; align-content:start}
+    .preview{}
 
     .label{display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800;
       letter-spacing:.14em; text-transform:uppercase; color:var(--lilac-700); margin-bottom:8px}
@@ -164,10 +180,9 @@
       border:3px solid var(--lilac-600); box-shadow:0 4px 10px rgba(11,90,37,.3); cursor:grab}
     input[type=range]::-moz-range-thumb{width:20px; height:20px; border-radius:50%; background:#fff; border:3px solid var(--lilac-600); cursor:grab}
 
-    .frame-wrap{border-radius:22px; padding:10px; margin-top:8px;
-      background:var(--deepfoil);
-      box-shadow:inset 0 0 0 1px rgba(255,255,255,.8), 0 24px 50px -26px rgba(0,0,0,.5); position:sticky; top:18px}
-    canvas{display:block; width:100%; height:auto; border-radius:14px; touch-action:none; cursor:grab; background:#ffffff}
+    .frame-wrap{position:relative; margin-top:8px; border-radius:6px; box-shadow:0 28px 50px -24px rgba(11,90,37,.45)}
+    @media (min-width:901px){.preview{position:sticky; top:18px}}
+    canvas{display:block; width:100%; height:auto; border-radius:14px; touch-action:none; cursor:grab; background:#ffffff; border-radius:6px}
     canvas.dragging{cursor:grabbing}
     .hint{display:flex; align-items:center; justify-content:center; gap:8px; margin:12px 0 2px; font-size:13px; color:var(--muted)}
     .hint svg{width:16px;height:16px;stroke:var(--lilac-600);fill:none;stroke-width:2}
@@ -198,7 +213,9 @@
 
     @media (max-width:900px){
       .hero{grid-template-columns:1fr}
-      .studio{grid-template-columns:1fr; grid-template-areas:"head" "inputs" "preview" "adjust" "actions"; grid-template-rows:none}
+      .studio{grid-template-columns:1fr}
+      .event-wrap .event-card{grid-template-columns:1fr}
+      .event-wrap .event-card > *{grid-column:1 !important; grid-row:auto !important}
       .frame-wrap{position:relative; top:0}
     }
     @media (max-width:520px){
@@ -220,38 +237,26 @@
       <span class="chip"><span class="hide-sm">End of the Year</span> Training &amp; Award <b>2026</b></span>
     </header>
 
-    <section class="hero">
-      <div>
-        <span class="eyebrow">Dollypee Team presents</span>
-        <h1><span class="nw">End of the Year</span><br><span class="grad">Training &amp; Award</span> <em>2026</em></h1>
-        <ul class="pillars"><li>Growth</li><li>Impact</li><li>Connection</li></ul>
-        <p class="lede">A day to celebrate progress, purpose &amp; togetherness. Add your photo and name to the official frame and share your <strong>“I will be attending”</strong> flyer with everyone.</p>
-      </div>
-      <aside class="event-card" aria-label="Event details">
-        <div class="count-label" id="countLabel">Countdown to the celebration</div>
-        <div class="countdown" id="countdown" aria-live="polite">
-          <div><strong id="cdD">00</strong><span>Days</span></div>
-          <div><strong id="cdH">00</strong><span>Hrs</span></div>
-          <div><strong id="cdM">00</strong><span>Mins</span></div>
-          <div><strong id="cdS">00</strong><span>Secs</span></div>
-        </div>
-        <div class="facts">
-          <div class="fact"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-            <div><small>Event date</small><span>Wednesday, 23rd December 2026</span></div></div>
-          <div class="fact"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
-            <div><small>Venue</small><span>Event Center, Imam Bello Mosque, Uniosun School Road, Osogbo</span></div></div>
-        </div>
-        <button class="cal-btn" id="calBtn" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
-          Add to my calendar
-        </button>
-      </aside>
+    <section class="intro">
+      <span class="eyebrow">Dollypee Team · 2026 Celebration</span>
+      <h1>Dollypee Team <span class="grad">Attendance Frame</span></h1>
+      <p class="lede">Upload a portrait, personalise the attendee name, and download your official <strong>“I will be attending”</strong> graphic for the End of the Year Training &amp; Award.</p>
+      <ul class="pillars"><li>Growth</li><li>Impact</li><li>Connection</li></ul>
     </section>
 
     <main class="studio" id="studio">
+      <div class="preview">
+        <div class="frame-wrap">
+          <canvas id="flyer" width="2160" height="2700" aria-label="Live preview of your attendee flyer"></canvas>
+          <span class="badge" id="badge">Live preview</span>
+        </div>
+        <p class="hint"><svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Drag to position · pinch or scroll to zoom</p>
+      </div>
+
+      <div class="panel">
       <div class="studio-head">
         <span class="eyebrow">Flyer studio</span>
-        <h2>Make your attendee flyer</h2>
+        <h2>Personalise your graphic</h2>
         <p>Three quick steps: add a photo, type your name, then download or share.</p>
         <div class="steps" aria-hidden="true"><span id="st1"></span><span id="st2"></span><span id="st3"></span></div>
       </div>
@@ -273,14 +278,6 @@
             <span class="count" id="nameCount">0/28</span>
           </div>
         </div>
-      </div>
-
-      <div class="preview">
-        <div class="frame-wrap">
-          <canvas id="flyer" width="2160" height="2700" aria-label="Live preview of your attendee flyer"></canvas>
-          <span class="badge" id="badge">Live preview</span>
-        </div>
-        <p class="hint"><svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Drag to position · pinch or scroll to zoom</p>
       </div>
 
       <div class="adjust">
@@ -318,7 +315,31 @@
         </div>
         <p class="privacy"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your photo never leaves your device. Exported in HD (2160 × 2700).</p>
       </div>
+      </div>
     </main>
+
+    <section class="event-wrap">
+      <aside class="event-card" aria-label="Event details">
+        <h3>Event details</h3>
+        <div class="count-label" id="countLabel">Countdown to the celebration</div>
+        <div class="countdown" id="countdown" aria-live="polite">
+          <div><strong id="cdD">00</strong><span>Days</span></div>
+          <div><strong id="cdH">00</strong><span>Hrs</span></div>
+          <div><strong id="cdM">00</strong><span>Mins</span></div>
+          <div><strong id="cdS">00</strong><span>Secs</span></div>
+        </div>
+        <div class="facts">
+          <div class="fact"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <div><small>Event date</small><span>Wednesday, 23rd December 2026</span></div></div>
+          <div class="fact"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+            <div><small>Venue</small><span>Event Center, Imam Bello Mosque, Uniosun School Road, Osogbo</span></div></div>
+        </div>
+        <button class="cal-btn" id="calBtn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
+          Add to my calendar
+        </button>
+      </aside>
+    </section>
 
     <footer>
       <span><b>Dollypee Team</b> · Connecting People, Creating Success</span>
