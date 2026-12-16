@@ -2,7 +2,7 @@
   'use strict';
   const W = 1080, H = 1350, SCALE = 2;
   const EVENT_START = new Date('2026-12-23T09:00:00+01:00');
-  const PHOTO = { x: 540, y: 735, r: 190 };
+  const PHOTO = { x: 540, y: 748, r: 182 };
 
   const $ = id => document.getElementById(id);
   const canvas = $('flyer');
@@ -12,8 +12,8 @@
   const state = { img: null, zoom: 1, rot: 0, flip: false, dx: 0, dy: 0, name: '', ring: 'gold' };
   const RINGS = {
     gold:    ['#fff1bf', '#e8bf5c', '#b07f1f', '#f6dc8c', '#c8912a'],
-    lilac:   ['#f6eeff', '#c9a5f0', '#7d45bb', '#e6d6fb', '#62309a'],
-    emerald: ['#d8f7e1', '#5fcf83', '#137a36', '#a6ebbb', '#0f6a2e'],
+    emerald: ['#d8f7e1', '#55e07e', '#137a36', '#a6ebbb', '#0f6a2e'],
+    platinum:['#ffffff', '#d9dde2', '#8a929b', '#eef0f3', '#9ba3ad'],
   };
 
   const logo = new Image();
@@ -50,272 +50,233 @@
     ctx.restore();
   }
 
-  /* ---------- flyer ---------- */
+  /* ---------- flyer (Dollypee emerald · black · gold) ---------- */
+  const C = {
+    black: '#020a05', deep: '#04170b', dark: '#072a14', mid: '#0d4a22', brand: '#1b8a3c',
+    bright: '#2fc25a', neon: '#55e07e', mint: '#b9f2c8', ivory: '#fbf7ea',
+  };
+  function foil(x0, x1, y0 = 0, y1 = 0) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, '#a27a26'); g.addColorStop(.18, '#f9e7a8'); g.addColorStop(.4, '#c89935');
+    g.addColorStop(.58, '#fff5cf'); g.addColorStop(.8, '#b3842a'); g.addColorStop(1, '#efd287');
+    return g;
+  }
+  function ringFoil(x0, y0, x1, y1) {
+    const r = RINGS[state.ring], g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, r[0]); g.addColorStop(.25, r[1]); g.addColorStop(.5, r[2]); g.addColorStop(.75, r[1]); g.addColorStop(1, r[0]);
+    return g;
+  }
+  function diamond(x, y, s, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * .8, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * .8, y); ctx.fill(); }
+  function rule(cx, y, half, gap) {
+    const gL = ctx.createLinearGradient(cx - gap - half, 0, cx - gap, 0);
+    gL.addColorStop(0, 'rgba(232,191,92,0)'); gL.addColorStop(1, '#e8bf5c');
+    const gR = ctx.createLinearGradient(cx + gap, 0, cx + gap + half, 0);
+    gR.addColorStop(0, '#e8bf5c'); gR.addColorStop(1, 'rgba(232,191,92,0)');
+    ctx.fillStyle = gL; ctx.fillRect(cx - gap - half, y - 1, half, 2);
+    ctx.fillStyle = gR; ctx.fillRect(cx + gap, y - 1, half, 2);
+    diamond(cx - gap - 6, y, 6, '#f3d27a'); diamond(cx + gap + 6, y, 6, '#f3d27a');
+  }
+  function rand(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
   function draw() {
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const ring = RINGS[state.ring];
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
 
-    // background
-    let g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#fbf7ff'); g.addColorStop(.5, '#f3eafd'); g.addColorStop(1, '#ead9fb');
+    // --- velvet emerald background
+    let g = ctx.createRadialGradient(540, 640, 40, 540, 640, 900);
+    g.addColorStop(0, '#11592b'); g.addColorStop(.45, C.dark); g.addColorStop(1, C.black);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    const blob = (x, y, r, c) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); };
-    blob(60, 120, 460, 'rgba(190,150,235,.55)');
-    blob(1040, 560, 420, 'rgba(214,186,247,.7)');
-    blob(980, 1240, 380, 'rgba(160,220,180,.35)');
-    blob(120, 1150, 360, 'rgba(201,165,240,.45)');
-    blob(540, 735, 360, 'rgba(255,255,255,.75)');
+    const glow = (x, y, r, c) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); };
+    glow(540, 735, 420, 'rgba(47,194,90,.28)');
+    glow(80, 80, 380, 'rgba(232,191,92,.10)');
+    glow(1000, 1300, 420, 'rgba(47,194,90,.14)');
 
-    // flowing ribbons
+    // fine pinstripe texture
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.025)'; ctx.lineWidth = 1;
+    for (let i = -H; i < W; i += 16) { ctx.beginPath(); ctx.moveTo(i, H); ctx.lineTo(i + H, 0); ctx.stroke(); }
+    ctx.restore();
+
+    // logo-inspired swooshes around the portrait
     ctx.save(); ctx.lineCap = 'round';
-    for (let i = 0; i < 3; i++) {
-      ctx.strokeStyle = `rgba(125,69,187,${.10 - i * .025})`; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-40, 600 + i * 26);
-      ctx.bezierCurveTo(260, 460 + i * 30, 760, 1060 - i * 20, 1120, 860 + i * 24); ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(1100, -20); ctx.lineTo(-20, 1370); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 10;
-    ctx.beginPath(); ctx.moveTo(1130, -20); ctx.lineTo(10, 1370); ctx.stroke();
+    ctx.strokeStyle = 'rgba(47,194,90,.55)'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.ellipse(540, 772, 470, 150, -0.08, Math.PI * 0.08, Math.PI * 0.42); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(540, 772, 470, 150, -0.08, Math.PI * 0.58, Math.PI * 0.92); ctx.stroke();
+    ctx.strokeStyle = 'rgba(232,191,92,.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(540, 762, 500, 175, -0.08, Math.PI * 1.06, Math.PI * 1.36); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(540, 762, 500, 175, -0.08, Math.PI * 1.64, Math.PI * 1.94); ctx.stroke();
     ctx.restore();
 
-    // dotted corners
-    ctx.fillStyle = 'rgba(125,69,187,.22)';
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
-      ctx.beginPath(); ctx.arc(900 + i * 18, 60 + j * 18, 2.2, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.arc(70 + i * 18, 1000 + j * 18, 2.2, 0, 7); ctx.fill();
+    // light beam
+    ctx.save(); g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, 'rgba(255,240,200,0)'); g.addColorStop(.5, 'rgba(255,240,200,.07)'); g.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(760, 0); ctx.lineTo(900, 0); ctx.lineTo(140, H); ctx.lineTo(0, H); ctx.fill(); ctx.restore();
+
+    // gold dust
+    const r = rand(2026);
+    for (let i = 0; i < 90; i++) {
+      const x = r() * W, y = r() * H, s = r() * 1.8 + .4;
+      ctx.fillStyle = `rgba(243,210,122,${(r() * .5 + .15).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill();
     }
 
-    // border
-    g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, ring[3]); g.addColorStop(.5, ring[4]); g.addColorStop(1, ring[3]);
-    ctx.strokeStyle = g; ctx.lineWidth = 3; rr(20, 20, W - 40, H - 40, 26); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5; rr(28, 28, W - 56, H - 56, 20); ctx.stroke();
+    // --- foil frame with corner ornaments
+    ctx.strokeStyle = foil(0, W, 0, H); ctx.lineWidth = 3; rr(22, 22, W - 44, H - 44, 8); ctx.stroke();
+    ctx.strokeStyle = 'rgba(243,210,122,.45)'; ctx.lineWidth = 1; rr(32, 32, W - 64, H - 64, 4); ctx.stroke();
+    [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]].forEach(([x, y]) => { diamond(x, y, 11, foil(x - 10, x + 10)); diamond(x, y, 4, C.deep); });
 
-    // logo card
-    ctx.save();
-    ctx.shadowColor = 'rgba(74,32,122,.22)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-    ctx.fillStyle = '#fff'; rr(385, 46, 310, 176, 22); ctx.fill();
+    // --- logo plaque
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    ctx.fillStyle = '#fff'; rr(385, 50, 310, 172, 20); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = foil(385, 695, 50, 222); ctx.lineWidth = 3; rr(385, 50, 310, 172, 20); ctx.stroke();
+    if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 30, 40, 1020, 610, 401, 60, 278, 152);
+
+    // --- headline
+    ctx.fillStyle = C.neon; ctx.font = '800 19px Montserrat';
+    const pw = spaced('PRESENTS', 540, 262, 9);
+    rule(540, 255, 70, pw / 2 + 18);
+
+    ctx.fillStyle = C.ivory;
+    let s = fitFont('END OF THE YEAR', 900, 60, 860); ctx.font = `900 ${s}px Montserrat`;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+    ctx.fillText('END OF THE YEAR', 540, 326);
+    s = fitFont('TRAINING & AWARD', 900, 76, 900); ctx.font = `900 ${s}px Montserrat`;
+    const tw = ctx.measureText('TRAINING & AWARD').width;
+    ctx.fillStyle = foil(540 - tw / 2, 540 + tw / 2, 340, 404); ctx.fillText('TRAINING & AWARD', 540, 402);
     ctx.restore();
-    if (logo.complete && logo.naturalWidth) {
-      // crop the white margins of the source logo (1080x720)
-      ctx.drawImage(logo, 30, 40, 1020, 610, 400, 56, 280, 156);
-    }
 
-    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#1b8a3c'; ctx.font = '800 20px Montserrat';
-    spaced('PRESENTS', 540, 262, 7);
+    rule(540, 432, 250, 14);
+    sparkle(540, 432, 11, '#fff5cf');
 
-    ctx.fillStyle = '#21142f';
-    const s1 = fitFont('END OF THE YEAR', 900, 64, 880);
-    ctx.font = `900 ${s1}px Montserrat`; ctx.fillText('END OF THE YEAR', 540, 328);
+    ctx.fillStyle = C.mint; ctx.font = '800 23px Montserrat';
+    spaced('GROWTH  ◆  IMPACT  ◆  CONNECTION', 540, 476, 4);
+    ctx.fillStyle = 'rgba(251,247,234,.7)'; ctx.font = '600 15px Montserrat';
+    spaced('A DAY TO CELEBRATE PROGRESS, PURPOSE & TOGETHERNESS', 540, 506, 2.5);
 
-    const t2 = 'TRAINING & AWARD';
-    const s2 = fitFont(t2, 900, 74, 900);
-    ctx.font = `900 ${s2}px Montserrat`;
-    const tw = ctx.measureText(t2).width;
-    g = ctx.createLinearGradient(540 - tw / 2, 0, 540 + tw / 2, 0);
-    g.addColorStop(0, '#5a2390'); g.addColorStop(.5, '#8b3fc6'); g.addColorStop(1, '#b15fd8');
-    ctx.fillStyle = g; ctx.fillText(t2, 540, 404);
-
-    // divider
-    g = ctx.createLinearGradient(220, 0, 860, 0);
-    g.addColorStop(0, '#22a447'); g.addColorStop(.45, '#b78ce8'); g.addColorStop(1, '#7d45bb');
-    ctx.fillStyle = g; rr(220, 424, 640, 5, 3); ctx.fill();
-    sparkle(540, 426, 12, ring[2]);
-
-    ctx.fillStyle = '#5b2a83'; ctx.font = '800 25px Montserrat';
-    spaced('GROWTH  •  IMPACT  •  CONNECTION', 540, 472, 4);
-    ctx.fillStyle = '#6f6182'; ctx.font = '600 16px Montserrat';
-    spaced('A DAY TO CELEBRATE PROGRESS, PURPOSE & TOGETHERNESS', 540, 502, 2);
-
-    drawPhoto(ring);
-
+    drawPhoto();
     drawBottom();
+
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     scheduleExport();
   }
 
-  /* ---------- premium bottom section (Dollypee palette) ---------- */
-  const EMERALD = { deep: '#04170b', dark: '#082a14', mid: '#0d4a22', brand: '#1b8a3c', bright: '#3fd16a', mint: '#a8f0bb' };
-  function goldGrad(x0, x1, y0 = 0, y1 = 0) {
-    const g = ctx.createLinearGradient(x0, y0, x1, y1);
-    g.addColorStop(0, '#9c7424'); g.addColorStop(.22, '#f8e6a6'); g.addColorStop(.45, '#c99a35');
-    g.addColorStop(.62, '#fff3c8'); g.addColorStop(.82, '#b8872b'); g.addColorStop(1, '#f2d78a');
-    return g;
-  }
-  function diamond(x, y, s, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.fill(); }
-  function ticketPath(x, y, w, h, r, ny, nr) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
-    ctx.lineTo(x + w, ny - nr); ctx.arc(x + w, ny, nr, -Math.PI / 2, Math.PI / 2, true);
-    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
-    ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
-    ctx.lineTo(x, ny + nr); ctx.arc(x, ny, nr, Math.PI / 2, -Math.PI / 2, true);
-    ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+  function drawPhoto() {
+    const { x, y, r } = PHOTO;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
+    ctx.fillStyle = C.deep; ctx.beginPath(); ctx.arc(x, y, r + 24, 0, 7); ctx.fill(); ctx.restore();
+
+    // dotted gold orbit
+    ctx.save(); ctx.setLineDash([1.5, 11]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(243,210,122,.8)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x, y, r + 38, 0, 7); ctx.stroke(); ctx.restore();
+
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
+    if (state.img) {
+      const im = state.img, cover = Math.max(2 * r / im.width, 2 * r / im.height), w = im.width * cover, h = im.height * cover;
+      ctx.translate(x + state.dx, y + state.dy); ctx.rotate(state.rot * Math.PI / 180);
+      ctx.scale(state.zoom * (state.flip ? -1 : 1), state.zoom); ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    } else {
+      const g = ctx.createLinearGradient(x, y - r, x, y + r); g.addColorStop(0, '#16602f'); g.addColorStop(1, '#062512');
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+      ctx.fillStyle = 'rgba(185,242,200,.22)';
+      ctx.beginPath(); ctx.arc(x, y - 45, 62, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y + 150, 130, 115, 0, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#f3d27a'; ctx.font = '800 19px Montserrat'; spaced('YOUR PHOTO', x, y + 118, 5);
+    }
+    ctx.restore();
+
+    // layered foil rings
+    ctx.strokeStyle = ringFoil(x - r, y - r, x + r, y + r); ctx.lineWidth = 15; ctx.beginPath(); ctx.arc(x, y, r + 10, 0, 7); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 2.5, 0, 7); ctx.stroke();
+    ctx.strokeStyle = C.bright; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 22, 0, 7); ctx.stroke();
+    ctx.strokeStyle = ringFoil(x + r, y - r, x - r, y + r); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r + 28, 0, 7); ctx.stroke();
+
+    // jewels + sparkles
+    [[-0.78, 16], [0.62, 10], [2.42, 14], [3.75, 10]].forEach(([a, sz], i) =>
+      sparkle(x + Math.cos(a) * (r + 58), y + Math.sin(a) * (r + 58), sz, i % 2 ? C.neon : '#f9e7a8'));
+    [[-Math.PI / 2, 13], [Math.PI / 2, 13]].forEach(([a, sz]) => {
+      const bx = x + Math.cos(a) * (r + 10), by = y + Math.sin(a) * (r + 10);
+      diamond(bx, by, sz + 3, C.deep); diamond(bx, by, sz, foil(bx - sz, bx + sz, by - sz, by + sz)); diamond(bx, by, sz * .45, C.bright);
+    });
   }
 
   function drawBottom() {
-    // "I WILL BE ATTENDING" with gold rules
     ctx.textAlign = 'center';
-    ctx.fillStyle = EMERALD.dark; ctx.font = '800 24px Montserrat';
-    const aw = spaced('I WILL BE ATTENDING', 540, 996, 8);
-    const gl = goldGrad(0, 1080);
-    ctx.fillStyle = gl;
-    ctx.fillRect(540 - aw / 2 - 150, 987, 120, 2); ctx.fillRect(540 + aw / 2 + 30, 987, 120, 2);
-    diamond(540 - aw / 2 - 22, 988, 6, gl); diamond(540 + aw / 2 + 22, 988, 6, gl);
+    ctx.fillStyle = C.ivory; ctx.font = '800 23px Montserrat';
+    const aw = spaced('I WILL BE ATTENDING', 540, 1000, 8);
+    rule(540, 992, 110, aw / 2 + 20);
 
-    // name in deep emerald with gold underline flourish
+    // name in gold foil
     const name = (state.name || 'YOUR NAME HERE').toUpperCase();
-    const ns = fitFont(name, 900, 56, 820, 'Montserrat', 1);
+    const ns = fitFont(name, 900, 58, 840, 'Montserrat', 1.5);
     ctx.font = `900 ${ns}px Montserrat`;
-    const nw = Math.max(ctx.measureText(name).width + name.length, 280);
-    ctx.save();
-    ctx.globalAlpha = state.name ? 1 : .35;
-    ctx.shadowColor = 'rgba(4,23,11,.18)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
-    let g = ctx.createLinearGradient(0, 1012, 0, 1062);
-    g.addColorStop(0, EMERALD.brand); g.addColorStop(.55, EMERALD.mid); g.addColorStop(1, EMERALD.deep);
-    ctx.fillStyle = g; spaced(name, 540, 1060, 1);
-    ctx.restore();
-    // flourish
-    const L = 540 - nw / 2 - 30, R = 540 + nw / 2 + 30;
-    ctx.fillStyle = goldGrad(L, R);
-    ctx.beginPath(); ctx.moveTo(L, 1074); ctx.quadraticCurveTo(540, 1062, R, 1074); ctx.quadraticCurveTo(540, 1068, L, 1074); ctx.fill();
-    diamond(540, 1068, 5, goldGrad(530, 550));
-
-    // luxury ticket panel
-    const X = 66, Y = 1088, PW = 948, PH = 226, NY = 1232, NR = 13;
-    ctx.save();
-    ctx.shadowColor = 'rgba(4,23,11,.45)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14;
-    g = ctx.createLinearGradient(X, Y, X + PW, Y + PH);
-    g.addColorStop(0, EMERALD.deep); g.addColorStop(.45, EMERALD.dark); g.addColorStop(.7, '#0b3a1b'); g.addColorStop(1, EMERALD.deep);
-    ctx.fillStyle = g; ticketPath(X, Y, PW, PH, 22, NY, NR); ctx.fill();
+    const nw = ctx.measureText(name).width + name.length * 1.5;
+    ctx.save(); ctx.globalAlpha = state.name ? 1 : .45;
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5;
+    ctx.fillStyle = foil(540 - nw / 2, 540 + nw / 2, 1010, 1064); spaced(name, 540, 1064, 1.5);
     ctx.restore();
 
-    ctx.save(); ticketPath(X, Y, PW, PH, 22, NY, NR); ctx.clip();
-    // satin sheen + fine diagonal pinstripes
-    let sh = ctx.createRadialGradient(540, Y - 40, 10, 540, Y - 40, 520);
-    sh.addColorStop(0, 'rgba(63,209,106,.32)'); sh.addColorStop(1, 'rgba(63,209,106,0)');
-    ctx.fillStyle = sh; ctx.fillRect(X, Y, PW, PH);
-    ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
-    for (let i = -PH; i < PW; i += 14) { ctx.beginPath(); ctx.moveTo(X + i, Y + PH); ctx.lineTo(X + i + PH, Y); ctx.stroke(); }
-    // logo-style swooshes
-    ctx.strokeStyle = 'rgba(63,209,106,.22)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(540, Y + 4, 520, 70, 0, 0.08 * Math.PI, 0.92 * Math.PI); ctx.stroke();
-    ctx.restore();
+    // award ribbon with folded tails
+    const RY = 1086, RH = 56;
+    const tail = (dir) => {
+      const x0 = dir < 0 ? 64 : 1016, xi = dir < 0 ? 150 : 930;
+      ctx.fillStyle = '#0e6a2e'; ctx.beginPath();
+      ctx.moveTo(xi, RY + 12); ctx.lineTo(x0, RY + 12); ctx.lineTo(x0 - dir * 26, RY + 12 + RH / 2); ctx.lineTo(x0, RY + 12 + RH); ctx.lineTo(xi, RY + 12 + RH); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(243,210,122,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#03250f'; ctx.beginPath(); // fold shadow
+      const be = dir < 0 ? 128 : 952;
+      ctx.moveTo(be, RY + RH); ctx.lineTo(xi, RY + RH); ctx.lineTo(xi, RY + RH + 12); ctx.fill();
+    };
+    tail(-1); tail(1);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
+    let g = ctx.createLinearGradient(128, 0, 952, 0);
+    g.addColorStop(0, '#0c5a27'); g.addColorStop(.5, '#22a447'); g.addColorStop(1, '#0c5a27');
+    ctx.fillStyle = g; ctx.fillRect(128, RY, 824, RH); ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(128, RY, 824, RH / 2);
+    ctx.fillStyle = foil(128, 952); ctx.fillRect(128, RY, 824, 3); ctx.fillRect(128, RY + RH - 3, 824, 3);
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 30px Montserrat';
+    const cw = spaced('2026 CELEBRATION', 540, RY + 39, 6); ctx.restore();
+    sparkle(540 - cw / 2 - 24, RY + 28, 10, '#fff5cf'); sparkle(540 + cw / 2 + 24, RY + 28, 10, '#fff5cf');
 
-    // gold hairline frame
-    ctx.strokeStyle = goldGrad(X, X + PW, Y, Y + PH); ctx.lineWidth = 2;
-    ticketPath(X + 8, Y + 8, PW - 16, PH - 16, 16, NY, NR + 8); ctx.stroke();
+    // detail cards
+    const card = (x, w, icon, label, v1, v2) => {
+      const y = 1166, h = 92;
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.06)'; rr(x, y, w, h, 16); ctx.fill();
+      g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; rr(x, y, w, h / 2, [16, 16, 0, 0]); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = foil(x, x + w, y, y + h); ctx.lineWidth = 1.5; rr(x, y, w, h, 16); ctx.stroke();
+      const cx = x + 44, cy = y + h / 2;
+      ctx.fillStyle = foil(cx - 27, cx + 27, cy - 27, cy + 27); ctx.beginPath(); ctx.arc(cx, cy, 27, 0, 7); ctx.fill();
+      const rg = ctx.createRadialGradient(cx - 7, cy - 8, 2, cx, cy, 24); rg.addColorStop(0, C.neon); rg.addColorStop(1, C.mid);
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, 23, 0, 7); ctx.fill();
+      ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.translate(cx, cy);
+      if (icon === 'cal') { rr(-9, -7, 18, 16, 3); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(9, -2); ctx.moveTo(-4.5, -11); ctx.lineTo(-4.5, -5); ctx.moveTo(4.5, -11); ctx.lineTo(4.5, -5); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.moveTo(0, 11); ctx.bezierCurveTo(-12, -1, -9, -12, 0, -12); ctx.bezierCurveTo(9, -12, 12, -1, 0, 11); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -3, 3.2, 0, 7); ctx.stroke(); }
+      ctx.restore();
+      const tx = x + 86, mw = w - 104;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f3d27a'; ctx.font = '700 12px Montserrat'; spaced(label, tx, y + 30, 3, 'left');
+      ctx.fillStyle = '#fff'; let fs = fitFont(v1, 800, 18, mw, 'Montserrat', .8); ctx.font = `800 ${fs}px Montserrat`; spaced(v1, tx, y + 55, .8, 'left');
+      ctx.fillStyle = C.mint; fs = fitFont(v2, 600, 14, mw, 'Montserrat', 1.2); ctx.font = `600 ${fs}px Montserrat`; spaced(v2, tx, y + 77, 1.2, 'left');
+      ctx.textAlign = 'center';
+    };
+    card(64, 372, 'cal', 'EVENT DATE', '23RD DECEMBER 2026', 'WEDNESDAY');
+    card(448, 568, 'pin', 'VENUE', 'EVENT CENTER, IMAM BELLO MOSQUE', 'UNIOSUN SCHOOL ROAD, OSOGBO.');
 
-    // 2026 CELEBRATION
-    ctx.fillStyle = goldGrad(330, 750, Y + 20, Y + 50); ctx.font = '900 32px Montserrat';
-    const cw = spaced('2026 CELEBRATION', 540, Y + 52, 7);
-    ctx.fillStyle = goldGrad(0, 1080);
-    ctx.fillRect(540 - cw / 2 - 120, Y + 40, 90, 1.5); ctx.fillRect(540 + cw / 2 + 30, Y + 40, 90, 1.5);
-    sparkle(540 - cw / 2 - 18, Y + 40, 8, '#f3d27a'); sparkle(540 + cw / 2 + 18, Y + 40, 8, '#f3d27a');
-
-    // detail columns
-    ctx.fillStyle = 'rgba(243,210,122,.35)'; ctx.fillRect(540, Y + 78, 1.5, 58);
-    lux(112, Y + 108, 'cal', 'EVENT DATE', '23RD DECEMBER 2026', 'WEDNESDAY');
-    lux(556, Y + 108, 'pin', 'VENUE', 'EVENT CENTER, IMAM BELLO MOSQUE', 'UNIOSUN SCHOOL ROAD, OSOGBO.');
-
-    // perforation
-    ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = 'rgba(243,210,122,.45)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(X + NR + 14, NY); ctx.lineTo(X + PW - NR - 14, NY); ctx.stroke(); ctx.restore();
-
-    // brand strip
+    // brand bar
+    const BY = 1272;
+    ctx.fillStyle = '#000'; rr(64, BY, 952, 42, 12); ctx.fill();
+    g = ctx.createLinearGradient(64, 0, 1016, 0);
+    g.addColorStop(0, 'rgba(47,194,90,0)'); g.addColorStop(.5, C.neon); g.addColorStop(1, 'rgba(47,194,90,0)');
+    ctx.fillStyle = g; ctx.fillRect(110, BY + 40, 860, 2);
+    ctx.strokeStyle = 'rgba(243,210,122,.6)'; ctx.lineWidth = 1; rr(64, BY, 952, 42, 12); ctx.stroke();
     ctx.font = '800 15px Montserrat';
-    const a = 'DOLLYPEE TEAM', mid = '   ◆   ', b = 'CONNECTING PEOPLE, CREATING SUCCESS', sp = 3;
+    const a = 'DOLLYPEE TEAM', b = 'CONNECTING PEOPLE, CREATING SUCCESS', sp = 3;
     const wd = t => ctx.measureText(t).width + sp * ([...t].length - 1);
-    const total = wd(a) + wd(mid) + wd(b) + 2 * sp;
+    const gap = 46, total = wd(a) + gap + wd(b);
     let sx = 540 - total / 2;
-    ctx.fillStyle = '#ffffff'; spaced(a, sx, NY + 38, sp, 'left'); sx += wd(a) + sp;
-    ctx.fillStyle = '#f3d27a'; spaced(mid, sx, NY + 38, sp, 'left'); sx += wd(mid) + sp;
-    ctx.fillStyle = EMERALD.bright; spaced(b, sx, NY + 38, sp, 'left');
-    ctx.fillStyle = 'rgba(243,210,122,.85)'; ctx.font = '700 13px Montserrat';
-    spaced('#DOLLYPEETEAM2026', 540, NY + 64, 5);
-    ctx.textAlign = 'center';
-  }
-
-  function lux(x, y, icon, label, v1, v2) {
-    // gold-ringed emerald medallion
-    const cx = x + 26, cy = y;
-    ctx.fillStyle = goldGrad(cx - 26, cx + 26, cy - 26, cy + 26); ctx.beginPath(); ctx.arc(cx, cy, 26, 0, 7); ctx.fill();
-    let g = ctx.createRadialGradient(cx - 6, cy - 8, 2, cx, cy, 24);
-    g.addColorStop(0, EMERALD.bright); g.addColorStop(1, EMERALD.mid);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 22.5, 0, 7); ctx.fill();
-    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.translate(cx, cy);
-    if (icon === 'cal') {
-      rr(-9, -7, 18, 16, 3); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(9, -2); ctx.moveTo(-4.5, -11); ctx.lineTo(-4.5, -5); ctx.moveTo(4.5, -11); ctx.lineTo(4.5, -5); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.moveTo(0, 11); ctx.bezierCurveTo(-12, -1, -9, -12, 0, -12); ctx.bezierCurveTo(9, -12, 12, -1, 0, 11); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, -3, 3.2, 0, 7); ctx.stroke();
-    }
-    ctx.restore();
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#f3d27a'; ctx.font = '700 12px Montserrat'; spaced(label, x + 66, y - 18, 3, 'left');
-    ctx.fillStyle = '#ffffff';
-    let s = fitFont(v1, 800, 18, 340, 'Montserrat', 1); ctx.font = `800 ${s}px Montserrat`; spaced(v1, x + 66, y + 4, 1, 'left');
-    ctx.fillStyle = EMERALD.mint;
-    s = fitFont(v2, 600, 14, 360, 'Montserrat', 1.5); ctx.font = `600 ${s}px Montserrat`; spaced(v2, x + 66, y + 25, 1.5, 'left');
-    ctx.textAlign = 'center';
-  }
-  function drawPhoto(ring) {
-    const { x, y, r } = PHOTO;
-    // outer glow + orbit
-    ctx.save();
-    ctx.shadowColor = 'rgba(98,48,154,.35)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r + 22, 0, 7); ctx.fill();
-    ctx.restore();
-
-    ctx.save(); ctx.setLineDash([2, 12]); ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(125,69,187,.55)'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(x, y, r + 52, Math.PI * .65, Math.PI * 1.35); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y, r + 52, Math.PI * 1.65, Math.PI * 2.35); ctx.stroke();
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(125,69,187,.35)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y, r + 38, Math.PI * 1.05, Math.PI * 1.55); ctx.stroke();
-    ctx.beginPath(); ctx.arc(x, y, r + 38, Math.PI * .05, Math.PI * .55); ctx.stroke();
-
-    // photo
-    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
-    if (state.img) {
-      const im = state.img;
-      const cover = Math.max((2 * r) / im.width, (2 * r) / im.height);
-      const w = im.width * cover, h = im.height * cover;
-      ctx.translate(x + state.dx, y + state.dy);
-      ctx.rotate(state.rot * Math.PI / 180);
-      ctx.scale(state.zoom * (state.flip ? -1 : 1), state.zoom);
-      ctx.drawImage(im, -w / 2, -h / 2, w, h);
-    } else {
-      const g = ctx.createLinearGradient(x, y - r, x, y + r);
-      g.addColorStop(0, '#efe3fd'); g.addColorStop(1, '#cdb0ef');
-      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-      ctx.fillStyle = 'rgba(255,255,255,.85)';
-      ctx.beginPath(); ctx.arc(x, y - 45, 62, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(x, y + 150, 130, 115, 0, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = '#7d45bb'; ctx.font = '800 20px Montserrat'; ctx.textAlign = 'center';
-      spaced('YOUR PHOTO', x, y + 120, 4);
-    }
-    ctx.restore();
-
-    // rings
-    let g = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
-    g.addColorStop(0, ring[0]); g.addColorStop(.3, ring[1]); g.addColorStop(.55, ring[2]); g.addColorStop(.8, ring[1]); g.addColorStop(1, ring[0]);
-    ctx.strokeStyle = g; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(x, y, r + 9, 0, 7); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 1.5, 0, 7); ctx.stroke();
-    ctx.strokeStyle = '#7d45bb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 17, 0, 7); ctx.stroke();
-
-    // accents
-    const ang = [-0.78, 0.6, 2.45, 3.7];
-    ang.forEach((a, i) => sparkle(x + Math.cos(a) * (r + 52), y + Math.sin(a) * (r + 52), i % 2 ? 10 : 15, i % 2 ? '#9a66d6' : ring[1]));
-    const bx = x + Math.cos(-0.25) * (r + 9), by = y + Math.sin(-0.25) * (r + 9);
-    g = ctx.createRadialGradient(bx - 5, by - 5, 2, bx, by, 16);
-    g.addColorStop(0, '#fff'); g.addColorStop(.4, ring[1]); g.addColorStop(1, ring[2]);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, 15, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; spaced(a, sx, BY + 27, sp, 'left');
+    diamond(sx + wd(a) + gap / 2, BY + 21, 6, '#f3d27a');
+    ctx.fillStyle = C.neon; spaced(b, sx + wd(a) + gap, BY + 27, sp, 'left');
   }
 
   /* ---------- export ---------- */
