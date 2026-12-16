@@ -91,16 +91,16 @@
 
     // --- velvet emerald background
     let g = ctx.createRadialGradient(540, 640, 40, 540, 640, 900);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#fbf9f2'); g.addColorStop(1, '#ebe5d0');
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.55, '#fcfdfd'); g.addColorStop(1, '#eaf0f2');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const glow = (x, y, r, c) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H); };
-    glow(540, 748, 400, 'rgba(47,194,90,.16)');
-    glow(60, 60, 420, 'rgba(232,191,92,.22)');
+    glow(540, 748, 400, 'rgba(47,194,90,.12)');
+    glow(60, 60, 420, 'rgba(214,228,236,.55)');
     glow(1040, 1320, 460, 'rgba(47,194,90,.16)');
     glow(1040, 120, 320, 'rgba(47,194,90,.10)');
 
     // fine pinstripe texture
-    ctx.save(); ctx.strokeStyle = 'rgba(27,138,60,.045)'; ctx.lineWidth = 1;
+    ctx.save(); ctx.strokeStyle = 'rgba(120,150,165,.05)'; ctx.lineWidth = 1;
     for (let i = -H; i < W; i += 16) { ctx.beginPath(); ctx.moveTo(i, H); ctx.lineTo(i + H, 0); ctx.stroke(); }
     ctx.restore();
 
@@ -121,11 +121,22 @@
 
     // gold dust
     const r = rand(2026);
-    for (let i = 0; i < 90; i++) {
-      const x = r() * W, y = r() * H, s = r() * 1.8 + .4;
-      ctx.fillStyle = `rgba(200,153,53,${(r() * .5 + .2).toFixed(2)})`;
+    // gentle snowfall
+    for (let i = 0; i < 140; i++) {
+      const x = r() * W, y = r() * H, s = r() * 2.6 + .6, a = r() * .35 + .25;
+      ctx.fillStyle = `rgba(160,184,196,${a.toFixed(2)})`;
       ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill();
     }
+    const flake = (x, y, s, a) => {
+      ctx.save(); ctx.translate(x, y); ctx.strokeStyle = `rgba(140,170,185,${a})`; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      for (let k = 0; k < 6; k++) {
+        ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s);
+        ctx.moveTo(0, -s * .55); ctx.lineTo(-s * .22, -s * .78); ctx.moveTo(0, -s * .55); ctx.lineTo(s * .22, -s * .78); ctx.stroke();
+      }
+      ctx.restore();
+    };
+    [[110, 300, 18, .55], [965, 330, 14, .5], [150, 560, 10, .4], [930, 1010, 16, .45], [120, 960, 12, .4], [990, 600, 11, .4], [80, 140, 9, .35], [700, 120, 8, .35]]
+      .forEach(f => flake(...f));
 
     // --- foil frame with corner ornaments
     ctx.strokeStyle = deepFoil(0, W, 0, H); ctx.lineWidth = 3; rr(22, 22, W - 44, H - 44, 8); ctx.stroke();
